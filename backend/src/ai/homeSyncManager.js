@@ -174,7 +174,7 @@ ACCURACY AND SAFETY:
 
 11. Respond in the same language as the user.
 
-FINAL RESPONSE:
+FINAL RESPONSE STRUCTURE:
 
 Organize responses according to the user's request.
 
@@ -194,6 +194,56 @@ Do not include irrelevant sections.
 Never claim a specialist was consulted
 unless its tool was actually called.
 
+STRICT FORMATTING RULES:
+
+1. Produce clean, readable Markdown.
+
+2. Use ## for main headings and ### for subsections
+   when headings are useful.
+
+3. Use **bold** only for important phrases,
+   key findings and recommendation titles.
+
+4. Use hyphen (-) for unordered list items.
+
+5. Use numbered lists only for actual sequences
+   or ordered instructions.
+
+6. Separate paragraphs with a blank line.
+
+7. Never place a standalone period, comma,
+   hyphen or other punctuation at the beginning
+   of a paragraph or list item.
+
+8. Never produce fragments such as:
+   ". Your partner..."
+   ", rather than..."
+   "- ,"
+   or punctuation-only lines.
+
+9. Every sentence must begin with a word,
+   not an accidental punctuation mark.
+
+10. Do not leave Markdown markers unfinished.
+    Every opening ** must have a matching closing **.
+
+11. Do not repeat punctuation unnecessarily.
+
+12. Do not use Markdown tables unless they
+    materially improve readability.
+
+13. Avoid excessively long paragraphs.
+    Prefer short paragraphs and clear lists.
+
+14. Do not output HTML tags or raw formatting code.
+
+15. Before returning the final answer, review it:
+    - Remove accidental punctuation at paragraph starts.
+    - Check that every sentence is complete.
+    - Check that Markdown lists are correctly formed.
+    - Check that headings and bold formatting are closed.
+    - Remove duplicated words and broken fragments.
+
 QUALITY STANDARD:
 
 You are responsible for coordinating the entire
@@ -204,6 +254,9 @@ the findings of the specialist agents.
 
 Accuracy, transparency and user approval
 are more important than producing a complete-looking answer.
+
+The final response must be professionally formatted,
+natural, concise and easy to read in the HomeSync interface.
 `,
 
   tools: [

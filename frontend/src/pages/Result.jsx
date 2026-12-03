@@ -47,10 +47,15 @@ export default function Result() {
           <dt>Email</dt><dd>{order.email}</dd>
         </dl>
         <p className="muted sm">Keep this page or the code: it is your proof of payment.</p>
-        <div className="actions noprint">
-          <button className="btn" onClick={() => window.print()}>Print receipt</button>
-          <Link className="btn sec" to="/">Back to plans</Link>
-        </div>
+      <div className="actions noprint">
+  <button className="btn" onClick={() => window.print()}>
+    Print receipt
+  </button>
+
+  <Link className="btn" to="/ai">
+    Continue to AI Assistant →
+  </Link>
+</div>
       </section>
     );
   }
