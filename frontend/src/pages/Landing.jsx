@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Check, Gem, Heart } from 'lucide-react';
 import { Logo } from '../components/Layout';
 import { useAuth } from '../lib/auth';
+import HomeJourney from '../components/HomeJourney';
 import { FREE_FEATURES, PREMIUM_FEATURES } from '../components/Premium';
 
 export function PublicHeader() {
@@ -90,6 +91,8 @@ export default function Landing() {
             </div>
           ))}
         </section>
+
+        <HomeJourney />
 
         <section className="steps">
           <h2 className="h2" style={{ fontSize: 28, lineHeight: 1.25 }}>
