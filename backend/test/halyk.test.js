@@ -1,48 +1,75 @@
-// End-to-end test of the Halyk flow against the built-in simulator. No database needed.
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import http from 'http';
+// End-to-end test of the Halyk ePay flow against the built-in simulator. No database needed.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('http');
 
 process.env.HALYK_ENV = 'mock';
 process.env.HALYK_MOCK_PORT = '4199';
 process.env.PUBLIC_API_URL = 'http://localhost:4198';
+process.env.APP_URL = 'http://localhost:5173';
 process.env.HALYK_POSTLINK_SECRET = 'sekret';
 
-const { startFakeHalyk } = await import('../mock/fakeHalyk.js');
-const { buildPaymentObject, checkStatus } = await import('../src/services/halyk.js');
+const { startFakeHalyk } = require('../src/mock/fakeHalyk');
+const { buildPaymentObject, checkStatus } = require('../src/services/halyk');
+const { isPremium, planView, PLANS } = require('../src/services/billing');
 
 const received = [];
-const shop = http.createServer((req, res) => {
-  let d = ''; req.on('data', (c) => (d += c));
-  req.on('end', () => { received.push({ url: req.url, body: JSON.parse(d || '{}') }); res.end('OK'); });
+let fake;
+let shop;
+
+test.before(async () => {
+  fake = await startFakeHalyk(4199);
+  shop = http.createServer((req, res) => {
+    let d = '';
+    req.on('data', (c) => (d += c));
+    req.on('end', () => {
+      received.push({ url: req.url, body: JSON.parse(d || '{}') });
+      res.end('OK');
+    });
+  });
+  await new Promise((ok) => shop.listen(4198, ok));
 });
-const fake = await startFakeHalyk(4199);
-await new Promise((ok) => shop.listen(4198, ok));
-test.after(() => { fake.close(); shop.close(); });
+test.after(() => {
+  fake.close();
+  shop.close();
+});
 
-const order = (id) => ({ invoiceId: id, publicId: 'pub-' + id, amount: 2990, currency: 'KZT', email: 'a@b.kz' });
+const payment = (id) => ({ invoiceId: id, publicId: `pub-${id}`, amount: 2990, currency: 'KZT', email: 'a@b.kz', accountId: 'fam1' });
 
-async function confirm(obj, action) {
+function confirm(obj, action) {
   const raw = Buffer.from(JSON.stringify({ ...obj, token: obj.auth.access_token })).toString('base64');
-  const r = await fetch('http://localhost:4199/pay/confirm', {
-    method: 'POST', redirect: 'manual',
+  return fetch('http://localhost:4199/pay/confirm', {
+    method: 'POST',
+    redirect: 'manual',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ o: raw, action }),
   });
-  return r;
 }
 
+test('plans match the presentation', () => {
+  assert.deepEqual(PLANS[0].features, ['Basic tasks', 'Family groups', 'Reminders', 'Statistics']);
+  assert.deepEqual(PLANS[1].features, ['Advanced analytics', 'AI recommendations', 'Report exports']);
+});
+
+test('premium is active only while premiumUntil is in the future', () => {
+  assert.equal(isPremium(null), false);
+  assert.equal(isPremium({ premiumUntil: null }), false);
+  assert.equal(isPremium({ premiumUntil: new Date(Date.now() - 1000) }), false);
+  assert.equal(isPremium({ premiumUntil: new Date(Date.now() + 1000) }), true);
+  assert.equal(planView({ premiumUntil: new Date(Date.now() + 1000) }).tier, 'premium');
+});
+
 test('payment object has everything the widget needs', async () => {
-  const o = await buildPaymentObject(order('123456789001'));
+  const o = await buildPaymentObject(payment('123456789001'));
   assert.equal(o.invoiceId, '123456789001');
   assert.equal(o.amount, 2990);
   assert.ok(o.auth.access_token);
   assert.match(o.postLink, /\/api\/halyk\/postlink\?s=sekret$/);
-  assert.match(o.backLink, /\/result\?order=pub-123456789001$/);
+  assert.equal(o.backLink, 'http://localhost:5173/app/billing/result?payment=pub-123456789001');
 });
 
 test('successful payment: redirect back, postLink sent, status is CHARGE', async () => {
-  const o = await buildPaymentObject(order('123456789002'));
+  const o = await buildPaymentObject(payment('123456789002'));
   const r = await confirm(o, 'pay');
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), o.backLink);
@@ -55,7 +82,7 @@ test('successful payment: redirect back, postLink sent, status is CHARGE', async
 });
 
 test('declined payment: failure link and not CHARGE', async () => {
-  const o = await buildPaymentObject(order('123456789003'));
+  const o = await buildPaymentObject(payment('123456789003'));
   const r = await confirm(o, 'decline');
   assert.equal(r.headers.get('location'), o.failureBackLink);
   const s = await checkStatus('123456789003');
@@ -68,8 +95,8 @@ test('unpaid or unknown invoice is never reported as paid', async () => {
   assert.notEqual(s.statusName, 'CHARGE');
 });
 
-test('forged token for another amount is rejected by the payment page', async () => {
-  const o = await buildPaymentObject(order('123456789004'));
+test('a token for one amount cannot be used to pay another', async () => {
+  const o = await buildPaymentObject(payment('123456789004'));
   const raw = Buffer.from(JSON.stringify({ ...o, amount: 1, token: o.auth.access_token })).toString('base64');
   const r = await fetch(`http://localhost:4199/pay?o=${encodeURIComponent(raw)}`);
   assert.equal(r.status, 400);
