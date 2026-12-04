@@ -1,7 +1,7 @@
 # HomeSync — full stack
 #   docker compose up --build
 #   docker compose exec backend npm run seed      (optional demo data: the Miller family)
-# App: http://localhost:8080   API: http://localhost:5000/api   ML: http://localhost:8000/docs
+# App: http://localhost:8080   API: http://localhost:5000/api
 services:
   mongo:
     image: mongo:7
@@ -10,17 +10,6 @@ services:
       - mongo-data:/data/db
     ports:
       - "27017:27017"
-
-  ml:
-    build: ./ml
-    restart: unless-stopped
-    environment:
-      # Shared with the backend: only it may retrain the invisible work detector
-      ML_TOKEN: ${ML_TOKEN:-homesync-dev-ml-token}
-      # Families that must give the same answer before it trains the shared model
-      WORK_MIN_VOTES: ${WORK_MIN_VOTES:-2}
-    ports:
-      - "8000:8000"
 
   backend:
     build: ./backend
@@ -45,7 +34,6 @@ services:
       HALYK_POSTLINK_SECRET: ${HALYK_POSTLINK_SECRET:-}
     depends_on:
       - mongo
-      - ml
     ports:
       - "5000:5000"
       - "4100:4100" # Halyk ePay simulator (HALYK_ENV=mock)
