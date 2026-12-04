@@ -1,48 +1,31 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { config } from './config.js';
-import { notFound, errorHandler } from './middleware/errors.js';
-import api from './routes/api.js';
-import aiRoutes from './ai/aiRoutes.js';
+const express = require('express');
+const cors = require('cors');
+const morgan = require('morgan');
+const config = require('./config');
+const { errorHandler } = require('./middleware/errors');
 
-const widget = new URL(config.halyk.widgetUrl).origin;
-const halyk = [widget, 'https://*.homebank.kz', 'https://*.epayment.kz'];
+function createApp() {
+  const app = express();
+  app.set('trust proxy', 1); // real client IPs behind nginx, for rate limiting
+  app.use(cors({ origin: config.clientOrigin.split(','), credentials: true }));
+  app.use(express.json({ limit: '200kb' }));
+  if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
-export const app = express();
-app.set('trust proxy', 1); // correct client IPs for rate limiting behind a proxy
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", ...halyk],
-        connectSrc: ["'self'", ...halyk],
-        frameSrc: halyk,
-        formAction: ["'self'", ...halyk],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", 'data:'],
-      },
-    },
-  })
-);
-app.use(cors({ origin: config.frontendUrl }));
-app.use(express.json({ limit: '50kb' }));
+  app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/family', require('./routes/family'));
+  app.use('/api/tasks', require('./routes/tasks'));
+  app.use('/api/responsibilities', require('./routes/responsibilities'));
+  app.use('/api/events', require('./routes/events'));
+  app.use('/api/billing', require('./routes/billing'));
+  app.use('/api/halyk', require('./routes/halykHooks'));
+  app.use('/api/reports', require('./routes/reports'));
+  app.use('/api/work', require('./routes/work'));
+  app.use('/api', require('./routes/insights'));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, halyk: config.halyk.env }));
-app.use('/api', api);
-app.use('/api/ai', aiRoutes);
-app.use('/api', notFound);
-
-// Production: serve the built React app
-const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'frontend', 'dist');
-if (fs.existsSync(dist)) {
-  app.use(express.static(dist));
-  app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
+  app.use(errorHandler);
+  return app;
 }
 
-app.use(notFound);
-app.use(errorHandler);
+module.exports = { createApp };

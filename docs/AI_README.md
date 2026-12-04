@@ -93,71 +93,71 @@ Not every specialist is required for every request. The Manager selects agents a
 backend/
 ├── src/
 │   ├── ai/
-│   │   ├── agentConfig.js
-│   │   ├── homeSyncManager.js
-│   │   ├── taskAnalysisAgent.js
-│   │   ├── workloadCalculationAgent.js
-│   │   ├── fairnessAnalysisAgent.js
-│   │   ├── recommendationAgent.js
-│   │   └── aiRoutes.js
-│   ├── app.js
-│   └── config.js
+│   │   ├── agents/                     (agent prompts, unchanged)
+│   │   │   ├── agentConfig.mjs
+│   │   │   ├── homeSyncManager.mjs
+│   │   │   ├── taskAnalysisAgent.mjs
+│   │   │   ├── workloadCalculationAgent.mjs
+│   │   │   ├── fairnessAnalysisAgent.mjs
+│   │   │   └── recommendationAgent.mjs
+│   │   └── agents.js                   (feeds the agents the family's real records)
+│   ├── services/ai.js                  (AI Assistant chat: agents → single model call → rules)
+│   └── routes/insights.js              (POST /api/ai/chat)
 └── test/
-    ├── ai.test.js
-    └── ai-api.test.js
+    └── agents.test.js
 ```
 
 ## 6. API Integration
 
-The AI system exposes an Express endpoint:
+The agents answer the **AI Assistant** chat in the app (a Premium feature):
 
-`POST /api/ai`
+`POST /api/ai/chat` (logged in, with a JWT bearer token)
 
 Request:
 
 ```json
 {
-  "message": "Anna cooks dinner every day for 40 minutes. Mark washes dishes every day for 15 minutes."
+  "messages": [{ "role": "user", "content": "Is the work in our home shared fairly?" }]
 }
 ```
 
-Successful response:
+Response:
 
 ```json
 {
-  "success": true,
-  "reply": "AI-generated response"
+  "reply": "AI-generated response",
+  "source": "agents",
+  "agents": ["analyze_household_tasks", "analyze_workload_fairness"]
 }
 ```
 
-The endpoint validates user input, applies rate limiting, and sends the request to HomeSync Manager.
+The server adds the family's saved chores and responsibilities (who, how often, how long) to the
+request, so the agents work with real data. If the agents fail or time out, the chat falls back to a
+single model call (`source: "openai"`), and without an API key to rule-based answers (`source: "rules"`).
 
 ## 7. Environment Configuration
 
-The backend requires an OpenAI API key.
-
-Configure these variables in the backend `.env` file:
+Configure these variables in `backend/.env` (see `backend/.env.example`):
 
 ```env
 OPENAI_API_KEY=your_secret_api_key
-OPENAI_DEFAULT_MODEL=your_supported_model
+OPENAI_MODEL=gpt-4o-mini
+# optional
+OPENAI_AGENTS_MODEL=
+AI_AGENTS=1                 # 0 turns the agents off
+AI_AGENTS_TIMEOUT_MS=90000
 ```
 
 Never commit `.env` or expose API keys in source code.
 
 ## 8. Testing
 
-Run the specialist orchestration test:
-
 ```bash
-node test/ai.test.js
+cd backend
+npm test
 ```
 
-Run the HTTP API integration test:
-
-```bash
-node --test test/ai-api.test.js
-```
+`test/agents.test.js` runs the agents with a fake model, so it needs no API key.
 
 The tests performed during development confirmed:
 - Task Analysis Agent invocation.

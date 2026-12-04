@@ -25,3 +25,6 @@ venv/
 # System files
 .DS_Store
 Thumbs.db
+# Python test cache and trained ML models (python ml/train.py recreates them)
+.pytest_cache/
+ml/models/
