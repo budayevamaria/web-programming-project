@@ -33,9 +33,11 @@ const urls = {
 }[mode];
 
 const port = Number(e.PORT) || 4000;
+const mlServiceUrl = e.ML_SERVICE_URL || "http://localhost:8000";
 
 export const config = {
   port,
+    mlServiceUrl,
 
   mongoUri: e.MONGO_URI || "mongodb://localhost:27017/halyk_pay",
 

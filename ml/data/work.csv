@@ -1,0 +1,601 @@
+text,label
+Do the laundry,physical
+Wash the clothes,physical
+Fold the laundry,physical
+Hang the washing out to dry,physical
+Iron shirts for the week,physical
+Change the bed sheets,physical
+Make the beds,physical
+Cook dinner,physical
+Make breakfast for the kids,physical
+Pack school lunches,physical
+Bake a birthday cake,physical
+Prepare Sunday lunch,physical
+Make soup,physical
+Set the table,physical
+Clear the table after dinner,physical
+Wash the dishes,physical
+Load the dishwasher,physical
+Unload the dishwasher,physical
+Wipe the kitchen counters,physical
+Clean the kitchen,physical
+Clean the oven,physical
+Clean out the fridge,physical
+Mop the kitchen floor,physical
+Mop the floors,physical
+Vacuum the living room,physical
+Vacuum the stairs,physical
+Sweep the porch,physical
+Dust the shelves,physical
+Clean the bathroom,physical
+Scrub the toilet,physical
+Clean the shower,physical
+Wash the windows,physical
+Tidy the living room,physical
+Tidy up the toys,physical
+Declutter the wardrobe,physical
+Take out the trash,physical
+Take the bins out,physical
+Empty the recycling,physical
+Take out the compost,physical
+Buy groceries,physical
+Do the weekly shop,physical
+Pick up milk and bread,physical
+Go to the pharmacy,physical
+Collect the parcel from the post office,physical
+Return the library books,physical
+Drive the kids to school,physical
+Pick up the kids from school,physical
+Drive Ivan to football practice,physical
+Take the car to the garage,physical
+Fill up the car with petrol,physical
+Wash the car,physical
+Feed the cat,physical
+Walk the dog,physical
+Clean the litter box,physical
+Clean the fish tank,physical
+Take the dog to the vet,physical
+Water the plants,physical
+Water the garden,physical
+Mow the lawn,physical
+Weed the flower beds,physical
+Rake the leaves,physical
+Shovel the snow off the driveway,physical
+Fix the leaking tap,physical
+Change the light bulb in the hall,physical
+Assemble the new wardrobe,physical
+Paint the kids' bedroom,physical
+Put up the shelves,physical
+Unclog the bathroom sink,physical
+Replace the smoke alarm batteries,physical
+Clean the gutters,physical
+Help with homework,physical
+Read a bedtime story,physical
+Give the kids a bath,physical
+Put the kids to bed,physical
+Change the baby's nappy,physical
+Feed the baby,physical
+Night feeds for the baby,physical
+Get the kids dressed in the morning,physical
+Brush the kids' teeth,physical
+Wrap the presents,physical
+Decorate the Christmas tree,physical
+Clean out the garage,physical
+Sort out the garage,physical
+Organize the pantry shelves,physical
+Organize the toy storage,physical
+Polish the shoes,physical
+Sew on a button,physical
+Hoover the carpets,physical
+cooking,physical
+laundry,physical
+dishes,physical
+vacuuming,physical
+grocery run,physical
+ironing,physical
+Nika cooks dinner every evening,physical
+Anna washes up after dinner,physical
+Ivan takes the dog out twice a day,physical
+I do the school run every morning,physical
+We clean the flat on Saturdays,physical
+mow lawn,physical
+wash dishes,physical
+take out rubbish,physical
+Carry the heavy shopping upstairs,physical
+Defrost the freezer,physical
+Descale the kettle,physical
+Clean the microwave,physical
+Wash the dog,physical
+Brush the cat,physical
+Clean up after dinner,physical
+Make the kids' snacks,physical
+Chop vegetables for dinner,physical
+Prepare the baby's food,physical
+Put away the clean laundry,physical
+Fold the towels,physical
+Strip the beds,physical
+Scrub the bathtub,physical
+Clean the mirrors,physical
+Take the kids to the park,physical
+Drive grandma to the hospital,physical
+Accompany grandpa to the doctor,physical
+Fix the bike tyre,physical
+Put up the curtains,physical
+Move the furniture,physical
+Batch cook on Sunday,physical
+Bake bread,physical
+Wash the school uniforms,physical
+Iron the school uniforms,physical
+Clean the kids' shoes,physical
+Tidy the kids' room,physical
+Hoover the car,physical
+Feed the fish,physical
+Wipe down the table,physical
+Pack for the trip,physical
+Pack the kids' school bags,physical
+Unpack the suitcases,physical
+Make packed lunches for tomorrow,physical
+Pick up the dry cleaning,physical
+Sweep the kitchen floor,physical
+Make the bed,physical
+Wash up,physical
+Do the hoovering,physical
+Bathe the baby,physical
+Push the pram to the park,physical
+Look after the kids after school,physical
+Babysit the kids on Saturday,physical
+Clean the windows inside,physical
+Plan the weekly meals,planning
+Plan the menu for the week,planning
+Decide what to cook this week,planning
+Plan school lunches for the week,planning
+Plan the family budget,planning
+Work out the monthly budget,planning
+Plan the summer holiday,planning
+Plan the weekend trip,planning
+Plan the birthday party,planning
+Plan the Christmas dinner menu,planning
+Plan the garden for spring,planning
+Write the shopping list,planning
+Make the grocery list,planning
+Plan the home renovation,planning
+Plan the kids' activities for the term,planning
+Think about holiday gifts,planning
+Decide on gifts for the teachers,planning
+Plan the move to the new flat,planning
+Plan savings for school fees,planning
+Decide what to cook for the guests,planning
+Decide on a new car,planning
+Research summer camps,planning
+Compare kindergartens,planning
+Research schools for next year,planning
+Think ahead about winter clothes,planning
+Plan the cleaning schedule,planning
+Plan a meal prep day,planning
+Figure out what we need for the trip,planning
+Decide where to go on holiday,planning
+Work out how much we can spend on presents,planning
+Plan the week ahead,planning
+Think about what the kids need for winter,planning
+Plan the anniversary dinner,planning
+Plan the baby's room,planning
+Plan the kitchen redesign,planning
+Choose a new sofa,planning
+Compare energy tariffs,planning
+Look for a cheaper phone plan,planning
+Research a new washing machine,planning
+Plan healthy snacks for the kids,planning
+Plan the route for the road trip,planning
+Make the packing list,planning
+Decide which clubs the kids join,planning
+Plan the housework schedule,planning
+Draft a savings plan,planning
+Plan Easter,planning
+Plan New Year's Eve,planning
+Plan the menu for the dinner party,planning
+Think about dinner ideas,planning
+Figure out dinner for tomorrow,planning
+meal planning,planning
+budgeting,planning
+holiday planning,planning
+Plan what to do in the school holidays,planning
+Decide which bills we can cut,planning
+Plan for the new baby,planning
+Plan grandma's 70th birthday,planning
+Plan the garden layout,planning
+Plan how to pay off the loan,planning
+Think through the moving costs,planning
+Set the monthly grocery budget,planning
+Plan the kids' birthday presents,planning
+Plan a date night,planning
+Plan the weekend,planning
+Plan the food for the party,planning
+Decide what to buy for the new house,planning
+Work out childcare for the summer,planning
+Plan the kids' after-school schedule,planning
+Choose recipes for the week,planning
+Pick a summer camp,planning
+Research nurseries nearby,planning
+Find a good paediatrician,planning
+Decide on the holiday budget,planning
+Plan the renovation budget,planning
+Think about Christmas presents early,planning
+Plan the back-to-school shopping,planning
+Plan the spring cleaning,planning
+Plan home improvements for next year,planning
+Plan a surprise party,planning
+Set our savings goals,planning
+Plan the vegetable garden,planning
+Plan the decorations,planning
+Choose paint colours for the bedroom,planning
+Decide whether we need a bigger car,planning
+I have to figure out what we eat this week,planning
+Nika plans the meals every Sunday,planning
+Plan meals around everyone's allergies,planning
+Plan the lunchboxes for the week,planning
+Plan weekend activities,planning
+Plan the grocery list,planning
+Plan laundry supplies,planning
+Plan the winter holidays,planning
+Plan the summer vacation,planning
+Plan holiday gifts,planning
+Plan Christmas dinner,planning
+Plan what to cook for guests,planning
+Plan the meal prep day,planning
+Think about what to wear for the wedding,planning
+Decide what the kids need for the new school year,planning
+Plan the week's dinners,planning
+Weigh up whether to change schools,planning
+Work out the costs of the holiday,planning
+Choose a holiday destination,planning
+Plan the guest list for the party,planning
+Remember school forms,remembering
+Remember birthdays and gifts,remembering
+Remember to pay the bills,remembering
+Remember vaccination dates,remembering
+Remember the dentist check-up,remembering
+Remember to renew the passports,remembering
+Remember library due dates,remembering
+Remember parents' evening,remembering
+Remember to take medicine,remembering
+Remember the car insurance renewal,remembering
+Remember bin day,remembering
+Remember to water the plants,remembering
+Keep track of school deadlines,remembering
+Keep track of subscriptions,remembering
+Keep track of when the rent is due,remembering
+Remind everyone about the dentist,remembering
+Remember permission slips,remembering
+Remember our anniversary,remembering
+Remember to sign the homework diary,remembering
+Remember the dog's flea treatment,remembering
+Keep track of expiry dates in the fridge,remembering
+Remember PE kit days,remembering
+Remember to reorder contact lenses,remembering
+Remember the boiler service,remembering
+Remember to send thank-you notes,remembering
+Don't forget grandma's birthday,remembering
+Don't forget to buy a present for Ivan's friend,remembering
+Make sure the kids take their lunch money,remembering
+Remind the kids to brush their teeth,remembering
+Remind Ivan about his piano lesson,remembering
+Notice when we're running out of milk,remembering
+Keep an eye on the toilet paper supply,remembering
+Notice when the kids' shoes get too small,remembering
+Keep track of the kids' clothing sizes,remembering
+Keep track of medical appointments,remembering
+Remember when the MOT is due,remembering
+Remember school photo day,remembering
+Remember non-uniform day,remembering
+Remember to bring a cake for the bake sale,remembering
+Remember the kids' allergy medication,remembering
+Remember to refill the prescription,remembering
+Keep track of the vet appointments,remembering
+Remember when the warranty expires,remembering
+Remember the TV licence renewal,remembering
+Remember to take the meat out of the freezer,remembering
+Remember to put the bins out,remembering
+Remember to charge the kids' tablets,remembering
+Remember which kid has swimming on Tuesday,remembering
+Remember the school trip money,remembering
+Keep track of what's in the freezer,remembering
+Remember everyone's shoe sizes,remembering
+Remember the date of the parent meeting,remembering
+Remind Anna to call the bank,remembering
+Keep track of the bills,remembering
+Keep the list of family birthdays,remembering
+Remember to cancel the free trial,remembering
+Notice when the nappies run low,remembering
+Notice when the dog food is running low,remembering
+Keep tabs on the kids' homework deadlines,remembering
+Check the kids did their homework,remembering
+Make sure the doors are locked at night,remembering
+Check that the bins went out,remembering
+Remember that Ivan needs new football boots,remembering
+Remember to give the cat her pills,remembering
+Remember to top up the school lunch account,remembering
+Remember garbage day,remembering
+Remember to move the car for street cleaning,remembering
+Remember when the clocks change,remembering
+Remember to reply to the party invitation,remembering
+Remember the payment for summer camp,remembering
+Remember the dentist on Friday,remembering
+Remember to pick up the dry cleaning,remembering
+Remember to order the birthday cake,remembering
+don't forget the milk,remembering
+remind me to pay rent,remembering
+I always have to remember when the car insurance renews,remembering
+Nika remembers all the birthdays in the family,remembering
+Keeping track of the vaccination calendar,remembering
+Remembering doctor appointments,remembering
+Remember Mother's Day,remembering
+Remember to send the form back to school,remembering
+Remember the electricity meter reading,remembering
+Remember the kids' club schedule,remembering
+Remember to buy batteries,remembering
+Remember when the passports expire,remembering
+Remember to pay the nanny,remembering
+Remember the cat's vaccination,remembering
+Keep track of which medicines are running out,remembering
+Remember to switch off the heating before we leave,remembering
+Remember trash collection day,remembering
+Remember thank-you notes,remembering
+Remember the pet's flea treatment,remembering
+Remember anniversary,remembering
+Track when the rent is due,remembering
+Remember to sign homework diary,remembering
+Remember kids' sports kit days,remembering
+Remember to order contact lenses,remembering
+Keep in mind the school holidays start next week,remembering
+Make sure grandpa takes his tablets,remembering
+Check the expiry dates on the medicines,remembering
+Keep an eye on the bank balance,remembering
+Remember the fridge filter needs changing,remembering
+Remember to defrost the chicken,remembering
+Book the dentist appointment,organizing
+Book doctor appointments,organizing
+Schedule the car service,organizing
+Book swimming lessons,organizing
+Sort out the insurance documents,organizing
+Organize the paperwork,organizing
+File the important documents,organizing
+Arrange a babysitter,organizing
+Arrange for the plumber to come,organizing
+Book flights and a hotel,organizing
+Prepare documents for the visa,organizing
+Order the school supplies online,organizing
+Set up the family calendar,organizing
+Order school uniforms online,organizing
+Book the venue for the party,organizing
+Arrange home repairs,organizing
+Sort out the new phone contract,organizing
+Prepare the tax documents,organizing
+Book a table for dinner,organizing
+Fill in the school forms,organizing
+Sign the kids up for swimming,organizing
+Register for kindergarten,organizing
+Apply for a school place,organizing
+Renew the passports,organizing
+Renew the car insurance,organizing
+Pay the bills online,organizing
+Pay the rent,organizing
+Pay the electricity bill,organizing
+Set up direct debits,organizing
+File the tax return,organizing
+Cancel the gym membership,organizing
+Switch energy supplier,organizing
+Order the weekly groceries online,organizing
+Order a new washing machine,organizing
+Arrange the sofa delivery,organizing
+Book the vet appointment,organizing
+Book a cleaner,organizing
+Hire a nanny,organizing
+Find a maths tutor,organizing
+Make the doctor's appointment,organizing
+Make an appointment with the paediatrician,organizing
+Book the kids' haircuts,organizing
+Book the hotel for the holiday,organizing
+Get quotes from builders,organizing
+Organize the documents for the mortgage,organizing
+Sort the post and bills,organizing
+Arrange travel insurance,organizing
+Buy the train tickets,organizing
+Book tickets for the concert,organizing
+Reserve the campsite,organizing
+Order the birthday cake,organizing
+Order flowers for grandma,organizing
+Order contact lenses,organizing
+Order the prescription refill,organizing
+Renew the library cards,organizing
+Arrange the move with the removal company,organizing
+Set up the internet at the new flat,organizing
+Change our address with the bank,organizing
+Deal with the landlord about repairs,organizing
+Call the insurance company about the claim,organizing
+Return the faulty kettle for a refund,organizing
+Arrange childcare for the holidays,organizing
+Enrol Ivan in the football club,organizing
+Sign the kids up for summer camp,organizing
+Book the dentist for the whole family,organizing
+Schedule the boiler service,organizing
+Book the chimney sweep,organizing
+Organize the school paperwork,organizing
+Organise the receipts for taxes,organizing
+Prepare the documents for the bank,organizing
+Fill out the visa application,organizing
+Apply for child benefit,organizing
+Update the home insurance,organizing
+Order the school books,organizing
+Book a babysitter for Saturday,organizing
+Book the kids' vaccinations,organizing
+Make a vet appointment for the cat,organizing
+organise the bills,organizing
+booking appointments,organizing
+paperwork,organizing
+Nika books all the doctor visits,organizing
+I sort out all the paperwork for the family,organizing
+Anna handles the insurance,organizing
+Set up automatic bill payments,organizing
+Book the car MOT,organizing
+Order new glasses,organizing
+Arrange the gas safety check,organizing
+Book an electrician,organizing
+Book a cleaner for after the party,organizing
+Open a bank account for the kids,organizing
+Book the school trip online,organizing
+Pay the school trip fee,organizing
+Book piano lessons,organizing
+Book the party entertainer,organizing
+Hire a bouncy castle,organizing
+Order the party food,organizing
+Reserve a table for the anniversary,organizing
+Register the new car,organizing
+Cancel unused subscriptions,organizing
+Fill in the census form,organizing
+File the warranty papers,organizing
+Book a plumber for the boiler,organizing
+Get the kids' passports renewed,organizing
+Prepare the paperwork for the nursery,organizing
+Organize appointments,organizing
+Book flights and hotel,organizing
+Prepare documents for the visa application,organizing
+Order school uniforms,organizing
+Arrange the plumber visit,organizing
+Sort out the bank paperwork,organizing
+Submit the expense claim,organizing
+Apply for the parking permit,organizing
+Pay the council tax,organizing
+Transfer the money for the rent,organizing
+Book a slot for the grocery delivery,organizing
+Coordinate grandparents' visits,coordinating
+Coordinate after-school pickups,coordinating
+Coordinate the carpool,coordinating
+Coordinate with the school,coordinating
+Sync everyone's calendars,coordinating
+Hold the family meeting,coordinating
+Weekly family check-in,coordinating
+Arrange playdates with other parents,coordinating
+Coordinate holiday plans with relatives,coordinating
+Decide who drives to football,coordinating
+Split the chores between the kids,coordinating
+Agree on screen time rules,coordinating
+Invite the guests to the birthday party,coordinating
+Coordinate with the babysitter,coordinating
+Keep the family group chat updated,coordinating
+Coordinate the shared custody schedule,coordinating
+Fit doctor visits around everyone's work,coordinating
+Get everyone together for Sunday lunch,coordinating
+Set up the cleaning rota with everyone,coordinating
+Make plans with friends for the weekend,coordinating
+Ask Ivan to take out the trash,coordinating
+Hand the shopping over to Anna,coordinating
+Talk to the teacher about Ivan's grades,coordinating
+Email the school about the absence,coordinating
+Call grandma to arrange the weekend,coordinating
+Text the other parents about the carpool,coordinating
+Agree with Anna who cooks this week,coordinating
+Negotiate bedtime with the kids,coordinating
+Sort out arguments about chores,coordinating
+Keep everyone on the same page,coordinating
+Tell everyone about the change of plans,coordinating
+Coordinate dinner times with work schedules,coordinating
+Work out who stays home with the sick child,coordinating
+Arrange a school run swap with the neighbours,coordinating
+Coordinate the neighbours' parcel pickups,coordinating
+Coordinate with the cleaner,coordinating
+Brief the babysitter about bedtime,coordinating
+Agree on the holiday budget with my partner,coordinating
+Discuss the family budget together,coordinating
+Run the weekly planning meeting with the family,coordinating
+Assign chores for the week,coordinating
+Make a chore chart with the kids,coordinating
+Follow up with the kids on their chores,coordinating
+Check in with grandma every day,coordinating
+Coordinate visits to grandpa in hospital,coordinating
+Organize the family reunion,coordinating
+Liaise with the builders,coordinating
+Coordinate pick-up times with the nanny,coordinating
+Let the school know Ivan has a doctor's appointment,coordinating
+Reply in the class WhatsApp group,coordinating
+Keep in touch with the other parents,coordinating
+Arrange carpooling with the neighbours,coordinating
+Find volunteers for the school bake sale,coordinating
+Coordinate Christmas with the relatives,coordinating
+Decide together where to spend New Year,coordinating
+Agree on house rules,coordinating
+Get the kids to agree on the weekend plan,coordinating
+Mediate between the kids,coordinating
+Ask my partner to pick up the kids,coordinating
+Write handover notes for the grandparents,coordinating
+Share the shopping list with everyone,coordinating
+Update the shared calendar with everyone's plans,coordinating
+Make sure everyone knows the plan for Saturday,coordinating
+Coordinate the family helping with the move,coordinating
+Sort out who looks after the dog during the holiday,coordinating
+Find someone to feed the cat while we're away,coordinating
+Coordinate the birthday party guests,coordinating
+Answer messages from the school,coordinating
+Talk to the kids about the chore schedule,coordinating
+Family check-in on Sunday,coordinating
+Discuss with Anna who takes the day off,coordinating
+Coordinate everyone's sports schedules,coordinating
+Sort out with the other parents who drives to practice,coordinating
+Arrange for grandma to babysit,coordinating
+Call the other parents to arrange the sleepover,coordinating
+Agree the holiday schedule with my ex,coordinating
+Run the family group chat,coordinating
+coordinating,coordinating
+family meeting,coordinating
+I keep everyone in the loop,coordinating
+Nika coordinates the school runs with other parents,coordinating
+Divide the housework fairly between us,coordinating
+Check in with everyone about the week,coordinating
+Organize a family game night,coordinating
+Agree who hosts Christmas,coordinating
+Find a time when everyone can call grandpa,coordinating
+Coordinate family dinner,coordinating
+Coordinate playdates,coordinating
+Arrange who drives to football,coordinating
+Coordinate chores between the kids,coordinating
+Keep everyone in the family group chat updated,coordinating
+Coordinate visits to the doctor with work schedules,coordinating
+Arrange a family movie night,coordinating
+Get everyone together for a walk,coordinating
+Coordinate cleaning rota,coordinating
+Coordinate weekend plans with friends,coordinating
+Bring the family together for Sunday lunch,coordinating
+Organize the family meeting,coordinating
+Delegate tasks to the kids,coordinating
+Talk with my partner about sharing the housework,coordinating
+Ask the kids to tidy their rooms,coordinating
+Get the family to agree on a holiday,coordinating
+Write the to-do list for the week,planning
+Make a list of what we need,planning
+Write the packing list for the holiday,planning
+Update the shopping list,planning
+Make a list of presents to buy,planning
+Write down the meal plan,planning
+Make sure the kids have clean uniforms for Monday,remembering
+Make sure we have enough food for the weekend,remembering
+Make sure everyone has their keys,remembering
+Make sure the kids take their medicine,remembering
+Remind my partner about parents' evening,remembering
+Remind everyone to put their laundry in the basket,remembering
+Remind the kids to pack their PE kit,remembering
+Check that the kids brushed their teeth,remembering
+Check we have nappies for the week,remembering
+Find a plumber,organizing
+Find a cleaner,organizing
+Find a dog sitter for the holiday,organizing
+Look for a new dentist and register,organizing
+Hire a babysitter for the wedding,organizing
+Get a quote for the boiler repair,organizing
+Help Ivan with his maths homework,physical
+Sit with the kids while they do homework,physical
+Iron the clothes,physical
+Set the dinner table,physical
+Chop the onions,physical
+Wrap Ivan's birthday presents,physical
+Decorate the house for the party,physical
+Sew the costume for the school play,physical
+Make the sandwiches for the picnic,physical

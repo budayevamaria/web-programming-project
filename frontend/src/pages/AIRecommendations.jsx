@@ -8,10 +8,8 @@ export default function AIRecommendations({ result }) {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    tasks_count: 4,
-    avg_duration: 30,
-    frequency: 5,
-    day_of_week: 1,
+    title: '',
+    description: '',
   });
 
   const [prediction, setPrediction] = useState(null);
@@ -32,34 +30,54 @@ export default function AIRecommendations({ result }) {
     setPrediction(null);
 
     try {
-      const response = await fetch(
-        'http://localhost:4000/api/ml/predict',
-        {
+      const body = {
+        title: form.title.trim(),
+        description: form.description.trim(),
+      };
+
+      const [classifyResponse, estimateResponse] = await Promise.all([
+        fetch('http://localhost:4000/api/ml/classify', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            tasks_count: Number(form.tasks_count),
-            avg_duration: Number(form.avg_duration),
-            frequency: Number(form.frequency),
-            day_of_week: Number(form.day_of_week),
-          }),
-        }
-      );
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+        fetch('http://localhost:4000/api/ml/estimate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      ]);
 
-      const data = await response.json();
+      const [classifyData, estimateData] = await Promise.all([
+        classifyResponse.json(),
+        estimateResponse.json(),
+      ]);
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Prediction failed');
+      if (!classifyResponse.ok || !classifyData.success) {
+        throw new Error(classifyData.error || 'Work classification failed');
       }
 
-      setPrediction(data.prediction);
+      if (!estimateResponse.ok || !estimateData.success) {
+        throw new Error(estimateData.error || 'Duration estimation failed');
+      }
+
+      setPrediction({
+        ...classifyData.result,
+        minutes: estimateData.result.minutes,
+      });
     } catch (err) {
-      setError(err.message || 'Could not connect to ML server');
+      setError(err.message || 'Could not connect to ML service');
     } finally {
       setLoading(false);
     }
+  };
+
+  const categoryNames = {
+    planning: 'Planning — планирование',
+    remembering: 'Remembering — напоминания и память',
+    organizing: 'Organizing — организация',
+    coordinating: 'Coordinating — координация',
+    physical: 'Physical — физическая работа',
   };
 
   return (
@@ -109,84 +127,54 @@ export default function AIRecommendations({ result }) {
         )}
       </div>
 
-      {/* Machine Learning Prediction */}
-      <section className="ar-card" style={{ display: 'block', padding: '24px' }}>
+      <section
+        className="ar-card"
+        style={{ display: 'block', padding: '24px' }}
+      >
         <div className="ar-copy">
           <small className="ar-category">
-            MACHINE LEARNING · RANDOM FOREST
+            MACHINE LEARNING · INVISIBLE WORK DETECTOR
           </small>
 
-          <h2>Weekly Workload Prediction</h2>
+          <h2>Understand Your Household Tasks</h2>
 
           <p>
-            Estimate household workload using the trained
-            HomeSync Machine Learning model.
+            Describe a household responsibility. HomeSync ML will
+            classify the type of work and estimate its duration.
           </p>
 
           <form onSubmit={handlePrediction}>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '16px',
-              marginTop: '20px'
-            }}>
-              <label>
-                Number of tasks
-                <input
-                  type="number"
-                  name="tasks_count"
-                  min="0"
-                  required
-                  value={form.tasks_count}
-                  onChange={handleChange}
-                />
-              </label>
+            <label>
+              Task title
+              <input
+                type="text"
+                name="title"
+                required
+                maxLength={200}
+                value={form.title}
+                onChange={handleChange}
+                placeholder="e.g. Plan meals for the whole week"
+              />
+            </label>
 
-              <label>
-                Average duration (minutes)
-                <input
-                  type="number"
-                  name="avg_duration"
-                  min="0"
-                  required
-                  value={form.avg_duration}
-                  onChange={handleChange}
-                />
-              </label>
-
-              <label>
-                Frequency per week
-                <input
-                  type="number"
-                  name="frequency"
-                  min="0"
-                  max="7"
-                  required
-                  value={form.frequency}
-                  onChange={handleChange}
-                />
-              </label>
-
-              <label>
-                Day of week (1–7)
-                <input
-                  type="number"
-                  name="day_of_week"
-                  min="1"
-                  max="7"
-                  required
-                  value={form.day_of_week}
-                  onChange={handleChange}
-                />
-              </label>
-            </div>
+            <label style={{ display: 'block', marginTop: '16px' }}>
+              Description (optional)
+              <textarea
+                name="description"
+                maxLength={2000}
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Add details about this responsibility..."
+                rows={3}
+              />
+            </label>
 
             <button
               type="submit"
               disabled={loading}
               style={{ marginTop: '20px' }}
             >
-              {loading ? 'Calculating...' : 'Predict Workload'}
+              {loading ? 'Analyzing...' : 'Analyze Task'}
             </button>
           </form>
 
@@ -197,32 +185,47 @@ export default function AIRecommendations({ result }) {
           )}
 
           {prediction && (
-            <div style={{
-              marginTop: '24px',
-              padding: '20px',
-              borderRadius: '12px',
-              background: '#f1f5f9'
-            }}>
-              <small>ML PREDICTION RESULT</small>
+            <div
+              style={{
+                marginTop: '24px',
+                padding: '20px',
+                borderRadius: '12px',
+                background: '#f1f5f9',
+              }}
+            >
+              <small>ML ANALYSIS RESULT</small>
 
-              <h2 style={{ margin: '12px 0' }}>
-                {prediction.predicted_weekly_minutes} minutes
-              </h2>
+              <h3 style={{ marginTop: '12px' }}>
+                Work category
+              </h3>
 
               <p>
-                Approximately {prediction.predicted_weekly_hours} hours
-                per week.
+                {categoryNames[prediction.category] || prediction.category}
               </p>
 
-              <small>
-                Model: {prediction.model}
-              </small>
+              <p>
+                Confidence: {(prediction.confidence * 100).toFixed(1)}%
+              </p>
+
+              <h3>Estimated duration</h3>
+
+              <p>
+                {prediction.minutes} minutes
+              </p>
+
+              <h3>Category scores</h3>
+
+              {Object.entries(prediction.scores || {}).map(([name, score]) => (
+                <p key={name}>
+                  {categoryNames[name] || name}: {(score * 100).toFixed(1)}%
+                </p>
+              ))}
             </div>
           )}
 
           <p style={{ fontSize: '12px', marginTop: '16px' }}>
-            Demonstration model trained on synthetic household data.
-            Predictions are estimates, not actual measurements.
+            ML predictions are estimates based on the model's training data.
+            They may not reflect the actual time or responsibility in every family.
           </p>
         </div>
       </section>
