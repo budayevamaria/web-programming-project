@@ -1,7 +1,7 @@
 /**
  * Sends email. With SMTP_URL set (e.g. smtps://user:pass@smtp.example.com:465) mail goes
  * out for real; without it (local development) the message is written to the server log,
- * so a reset link can be copied from `docker compose logs server`.
+ * so a reset link can be copied from the backend's terminal.
  */
 const nodemailer = require('nodemailer');
 

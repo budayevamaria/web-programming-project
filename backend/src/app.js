@@ -6,7 +6,7 @@ const { errorHandler } = require('./middleware/errors');
 
 function createApp() {
   const app = express();
-  app.set('trust proxy', 1); // real client IPs behind nginx, for rate limiting
+  app.set('trust proxy', 1); // real client IPs behind a reverse proxy, for rate limiting
   app.use(cors({ origin: config.clientOrigin.split(','), credentials: true }));
   app.use(express.json({ limit: '200kb' }));
   if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));

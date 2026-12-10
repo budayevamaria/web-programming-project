@@ -19,21 +19,7 @@ coordinating), then shows how the work is shared.
 
 ## Run it
 
-### Option A: Docker (easiest)
-
-```bash
-docker compose up --build
-docker compose exec backend npm run seed      # optional demo family
-```
-
-Open **http://localhost:8080**. With the demo data, log in as `nika.miller@email.com` / `homesync1`
-(`anna.miller@…` and `ivan.miller@…` use the same password).
-
-To turn on OpenAI, run `OPENAI_API_KEY=sk-... docker compose up --build`.
-
-### Option B: Run each part locally
-
-You need Node 20+, Python 3.10+ and MongoDB running on `localhost:27017`.
+You need Node 20+, Python 3.10+ and MongoDB running on `localhost:27017`. Start each part in its own terminal:
 
 ```bash
 # 1. ML service
@@ -56,6 +42,9 @@ cd frontend
 npm install
 npm run dev                          # http://localhost:5173 (proxies /api to :5000)
 ```
+
+Open **http://localhost:5173**. With the demo data, log in as `nika.miller@email.com` / `homesync1`
+(`anna.miller@…` and `ivan.miller@…` use the same password).
 
 Tests:
 - `cd backend && npm test`: effort model, AI agents and fallbacks, ML fallbacks, payments, recurrence, invite codes.
