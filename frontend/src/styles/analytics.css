@@ -289,6 +289,88 @@
   font-size: 13px;
 }
 
+/* NEXT WEEK FORECAST (ML) */
+
+.analytics-forecast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.analytics-forecast-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analytics-forecast-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.analytics-forecast-hours {
+  font-weight: 600;
+}
+
+.analytics-forecast-share {
+  margin-left: auto;
+  color: #696969;
+  font-size: 13px;
+}
+
+.analytics-forecast-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: #f1f1ec;
+}
+
+.analytics-forecast-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: #c6d99b;
+}
+
+.analytics-forecast-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #262626;
+  transform: translate(-50%, -50%);
+}
+
+.analytics-forecast-plan {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  border-radius: 2px;
+  background: #8a80c4;
+  transform: translateX(-50%);
+}
+
+.analytics-forecast-key-range {
+  background: #c6d99b;
+}
+
+.analytics-forecast-key-dot {
+  background: #262626;
+  border-radius: 50% !important;
+}
+
+.analytics-forecast-key-plan {
+  background: #8a80c4;
+  width: 3px !important;
+  height: 12px !important;
+}
+
 /* FAMILY CHECK-IN */
 
 .analytics-checkin {

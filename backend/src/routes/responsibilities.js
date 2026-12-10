@@ -1,5 +1,6 @@
 const express = require('express');
-const { avatarUrl } = require('../models/User');
+const User = require('../models/User');
+const { avatarUrl } = User;
 const { z } = require('zod');
 const Responsibility = require('../models/Responsibility');
 const Task = require('../models/Task');
@@ -10,6 +11,8 @@ const { assertMembers } = require('../services/family');
 const { nextOccurrence } = require('../services/recurrence');
 const { classifyResponsibility } = require('../services/ml');
 const { mentalCounts } = require('../services/effort');
+const { responsibilityFilter } = require('../services/responsibilityFilter');
+const { escapeRe } = require('../services/taskFilter');
 
 const router = express.Router();
 router.use(requireAuth, requireFamily);
@@ -71,18 +74,19 @@ async function assertTask(familyId, taskId) {
 router.get(
   '/',
   ah(async (req, res) => {
-    const filter = { family: req.familyId };
-    if (req.query.status !== 'all') filter.status = req.query.status === 'done' ? 'done' : 'active';
-    if (req.query.category) filter.category = req.query.category;
-    if (req.query.owner) filter.owner = req.query.owner === 'me' ? req.user._id : req.query.owner;
+    // ?status=&category=&owner=&source=&due=&q= (what each means: services/responsibilityFilter.js)
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    const people = q ? await User.find({ family: req.familyId, name: { $regex: escapeRe(q), $options: 'i' } }, '_id').lean() : [];
+    const filter = responsibilityFilter(req.query, { familyId: req.familyId, userId: req.user._id, peopleIds: people.map((p) => p._id) });
     const [items, all] = await Promise.all([
       Responsibility.find(filter).populate(POPULATE).sort({ deadline: 1, createdAt: -1 }),
-      Responsibility.find({ family: req.familyId, status: 'active' }, 'category owner').populate('owner', 'name').lean(),
+      Responsibility.find({ family: req.familyId, status: 'active' }, 'category owner').lean(),
     ]);
+    // Active responsibilities per person, by user id (names can repeat)
     const byOwner = {};
     for (const r of all) {
-      const name = r.owner ? r.owner.name.split(' ')[0] : 'Unowned';
-      byOwner[name] = (byOwner[name] || 0) + 1;
+      const id = r.owner ? String(r.owner) : 'unowned';
+      byOwner[id] = (byOwner[id] || 0) + 1;
     }
     res.json({
       responsibilities: items.map(serialize),

@@ -73,4 +73,9 @@ async function classifyResponsibility(title, description = '') {
   }
 }
 
-module.exports = { estimateMinutes, classifyResponsibility, fallbackEstimate, fallbackClassify };
+/** Next week's minutes per member (ml/workload_model.py). Throws when the ML service is down: see services/workload.js. */
+async function predictWorkload(members) {
+  return post('/workload/predict', { members });
+}
+
+module.exports = { estimateMinutes, classifyResponsibility, predictWorkload, fallbackEstimate, fallbackClassify };

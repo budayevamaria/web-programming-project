@@ -1,6 +1,7 @@
 /** English plural forms. Plain texts need no entry: the key is the English text. */
 export default {
   '{n} active chores': { one: '{n} active chore', other: '{n} active chores' },
+  'Planned: {planned} ({n} chores)': { one: 'Planned: {planned} ({n} chore)', other: 'Planned: {planned} ({n} chores)' },
   '{n} chores': { one: '{n} chore', other: '{n} chores' },
   '{n} tasks': { one: '{n} task', other: '{n} tasks' },
   '{n} events': { one: '{n} event', other: '{n} events' },

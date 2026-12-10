@@ -35,7 +35,7 @@ export default function OwnerCard({ title = 'Everyone knows their part.', owner,
         </p>
       </div>
 
-      <Link to="/app/mental-load" className="dash-button dash-button-white">{t('View mental load →')}</Link>
+      <Link to="/app/mental-load?owner=all" className="dash-button dash-button-white">{t('View mental load →')}</Link>
     </aside>
   );
 }
