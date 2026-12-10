@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Sparkles, Trash2 } from 'lucide-react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import { Topbar } from '../components/Layout';
-import { ErrorBox, Field, Loader, useApi } from '../components/ui';
+import DatePicker from '../components/DatePicker';
+import TimePicker from '../components/TimePicker';
+import { ErrorBox, Loader, memberOptions, useApi } from '../components/ui';
+import Select, { Dot } from '../components/Select';
 import { ResponsibilityFormWorkHint } from '../components/WorkDetector';
 import { useAuth } from '../lib/auth';
 import { del, get, patch, post } from '../lib/api';
 import { firstName, MENTAL, MENTAL_KEYS, REMINDERS, toLocalInput } from '../lib/format';
+import { t as tr } from '../lib/i18n';
+import '../styles/mental.css';
 
 const VERB = { planning: 'plan', remembering: 'keep track of', organizing: 'organize', coordinating: 'coordinate' };
 
@@ -73,9 +78,11 @@ export default function ResponsibilityForm() {
   if (!form) return (<><Topbar crumb="Mental load" /><ErrorBox error={error} />{!error && <Loader />}</>);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const ownerName = members.find((m) => m.id === form.owner)?.name || 'The owner';
+  const ownerName = members.find((m) => m.id === form.owner)?.name || tr('The owner');
   const taskOptions = (tasks.data?.tasks || []).filter((t) => t.status !== 'done');
   const relatedTask = taskOptions.find((t) => t.id === form.relatedTask);
+  const deadlineDate = form.deadline.slice(0, 10);
+  const deadlineTime = form.deadline.slice(11, 16);
 
   async function submit(e) {
     e.preventDefault();
@@ -102,94 +109,136 @@ export default function ResponsibilityForm() {
   }
 
   async function remove() {
-    if (!window.confirm('Delete this responsibility?')) return;
-    await del(`/responsibilities/${id}`);
-    navigate('/app/mental-load', { replace: true });
+    if (!window.confirm(tr('Delete this responsibility?'))) return;
+    try {
+      await del(`/responsibilities/${id}`);
+      navigate('/app/mental-load', { replace: true });
+    } catch (err) {
+      setError(err);
+    }
   }
 
   return (
     <>
       <Topbar crumb="Mental load" />
-      <div className="split">
-        <form className="card form" onSubmit={submit} style={{ padding: 32 }}>
+
+      <div className="mental-form-toolbar">
+        <Link to="/app/mental-load" className="dash-button dash-button-white">{tr('← Back to mental load')}</Link>
+      </div>
+
+      <div className="mental-create-grid">
+        {/* FORM */}
+        <form className="mental-form" onSubmit={submit}>
           <ErrorBox error={error} />
-          <Field label="Responsibility title *">
-            <input className="input" required maxLength={120} value={form.title} onChange={set('title')} placeholder="Plan weekend activities" autoFocus={!editing} />
-          </Field>
+
+          <div className="mental-field">
+            <label htmlFor="mental-title">{tr('Responsibility title *')}</label>
+            <input id="mental-title" placeholder={tr('Enter responsibility title')} maxLength={120} required autoFocus={!editing}
+              value={form.title} onChange={set('title')} />
+          </div>
           {!editing && <ResponsibilityFormWorkHint title={form.title} category={form.category} />}
-          <div className="form-row">
-            <Field
-              label="Category *"
-              hint={suggested && !editing ? (
-                <span className="ai-hint">
-                  <Sparkles size={12} /> Looks like {MENTAL[suggested.category].label.toLowerCase()}
-                  {form.category !== suggested.category && (
-                    <button type="button" onClick={() => setForm((f) => ({ ...f, category: suggested.category }))}>Use it</button>
-                  )}
-                </span>
-              ) : null}
-            >
-              <select className="select" value={form.category} onChange={(e) => { setCategoryTouched(true); set('category')(e); }}>
-                {MENTAL_KEYS.map((k) => <option key={k} value={k}>{MENTAL[k].label}</option>)}
-              </select>
-            </Field>
-            <Field label="Owner *">
-              <select className="select" value={form.owner} onChange={set('owner')}>
-                {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-              </select>
-            </Field>
+
+          <div className="mental-field">
+            <label htmlFor="mental-category">{tr('Category *')}</label>
+            <Select id="mental-category" value={form.category}
+              onChange={(v) => { setCategoryTouched(true); setForm((f) => ({ ...f, category: v })); }}
+              options={MENTAL_KEYS.map((k) => ({ value: k, label: MENTAL[k].label, hint: MENTAL[k].blurb, icon: <Dot color={MENTAL[k].color} /> }))} />
+            {suggested && !editing && (
+              <span className="ai-hint">
+                <Sparkles size={12} />{' '}{tr('Looks like {category}', { category: MENTAL[suggested.category].label.toLowerCase() })}
+                {form.category !== suggested.category && (
+                  <button type="button" onClick={() => setForm((f) => ({ ...f, category: suggested.category }))}>{tr('Use it')}</button>
+                )}
+              </span>
+            )}
           </div>
-          <div className="form-row">
-            <Field label="Deadline">
-              <input className="input" type="datetime-local" value={form.deadline} onChange={set('deadline')} />
-            </Field>
-            <Field label="Repeat">
-              <select className="select" value={form.repeat} onChange={set('repeat')}>
-                <option value="none">Does not repeat</option>
-                <option value="daily">Every day</option>
-                <option value="weekly">Every week</option>
-                <option value="monthly">Every month</option>
-              </select>
-            </Field>
+
+          <div className="mental-field">
+            <label htmlFor="mental-owner">{tr('Owner *')}</label>
+            <Select id="mental-owner" value={form.owner} onChange={(v) => setForm((f) => ({ ...f, owner: v }))}
+              options={memberOptions(members)} />
           </div>
-          <Field label="What does ownership include?">
-            <textarea className="textarea" rows={3} maxLength={1000} value={form.includes} onChange={set('includes')}
-              placeholder="Find options, check everyone’s calendar and book what’s needed." />
-          </Field>
-          <div className="form-row">
-            <Field label="Reminder">
-              <select className="select" value={form.reminderMinutes ?? ''} onChange={(e) => setForm((f) => ({ ...f, reminderMinutes: e.target.value === '' ? null : Number(e.target.value) }))}>
-                {REMINDERS.map(([v, l]) => <option key={l} value={v ?? ''}>{l}</option>)}
-              </select>
-            </Field>
-            <Field label="Related chore (optional)">
-              <select className="select" value={form.relatedTask} onChange={set('relatedTask')}>
-                <option value="">None · Keep this separate</option>
-                {form.relatedTask && !relatedTask && form.relatedTitle && <option value={form.relatedTask}>{form.relatedTitle}</option>}
-                {taskOptions.map((t) => <option key={t.id} value={t.id}>{t.title} · {firstName(t.assignee?.name || '')}</option>)}
-              </select>
-            </Field>
+
+          <div className="mental-field">
+            <label htmlFor="mental-deadline-date">{tr('Deadline')}</label>
+            <div className="mental-field-row">
+              <DatePicker id="mental-deadline-date" value={deadlineDate} dateFormat="d MMM yyyy"
+                onChange={(date) => setForm((f) => ({ ...f, deadline: date ? `${date}T${f.deadline.slice(11, 16) || '12:00'}` : '' }))} />
+              <TimePicker id="mental-deadline-time" label={tr('Deadline time')} value={deadlineTime} disabled={!deadlineDate}
+                onChange={(v) => setForm((f) => ({ ...f, deadline: `${f.deadline.slice(0, 10)}T${v}` }))} />
+            </div>
           </div>
-          <button className="btn btn-dark btn-block" disabled={busy}>{busy ? 'Saving…' : 'Save responsibility →'}</button>
-          <button type="button" className="btn btn-light btn-block" onClick={() => navigate(-1)}>Cancel</button>
+
+          <div className="mental-field">
+            <label htmlFor="mental-repeat">{tr('Repeat')}</label>
+            <Select id="mental-repeat" value={form.repeat} onChange={(v) => setForm((f) => ({ ...f, repeat: v }))}
+              options={[
+                { value: 'none', label: tr('Does not repeat') },
+                { value: 'daily', label: tr('Every day') },
+                { value: 'weekly', label: tr('Every week') },
+                { value: 'monthly', label: tr('Every month') },
+              ]} />
+          </div>
+
+          <div className="mental-field">
+            <label htmlFor="mental-description">{tr('What does ownership include?')}</label>
+            <textarea id="mental-description" rows={3} maxLength={1000}
+              placeholder={tr('Describe what needs to be planned, remembered or organized.')}
+              value={form.includes} onChange={set('includes')} />
+          </div>
+
+          <div className="mental-field">
+            <label htmlFor="mental-reminder">{tr('Reminder')}</label>
+            <Select id="mental-reminder" value={form.reminderMinutes ?? ''}
+              onChange={(v) => setForm((f) => ({ ...f, reminderMinutes: v }))}
+              options={REMINDERS.map(([v, l]) => ({ value: v, label: l }))} />
+          </div>
+
+          <div className="mental-field">
+            <label htmlFor="mental-related">{tr('Related chore (optional)')}</label>
+            <Select id="mental-related" value={form.relatedTask} onChange={(v) => setForm((f) => ({ ...f, relatedTask: v }))}
+              options={[
+                { value: '', label: tr('None · Keep this separate') },
+                ...(form.relatedTask && !relatedTask && form.relatedTitle ? [{ value: form.relatedTask, label: form.relatedTitle }] : []),
+                ...taskOptions.map((t) => ({ value: t.id, label: t.title, hint: t.assignee ? firstName(t.assignee.name) : tr('Everyone') })),
+              ]} />
+          </div>
+
+          <button type="submit" className="dash-button" disabled={busy}>
+            {busy ? tr('Saving…') : editing ? tr('Save changes →') : tr('Save responsibility →')}
+          </button>
+          <button type="button" className="dash-button dash-button-light" onClick={() => navigate(-1)}>{tr('Cancel')}</button>
+
           {editing && (
-            <button type="button" className="btn btn-danger btn-sm" style={{ alignSelf: 'flex-start' }} onClick={remove}>
-              <Trash2 size={14} /> Delete responsibility
-            </button>
+            <button type="button" className="mental-delete-button" onClick={remove}>{tr('Delete responsibility')}</button>
           )}
         </form>
 
-        <aside className="card tone-lavender stack" style={{ boxShadow: 'none' }}>
-          <h2 className="h2" style={{ fontSize: 24 }}>Own the whole loop.</h2>
-          <p className="small" style={{ lineHeight: 1.5 }}>
-            An owner carries the responsibility, not just the reminder. Anyone can still help with the doing.
-          </p>
-          <span className="eyebrow" style={{ color: 'var(--ink)', marginTop: 8 }}>Chore owner ≠ mental-load owner</span>
-          <p className="small" style={{ lineHeight: 1.5 }}>
-            {relatedTask && relatedTask.assignee?.id !== form.owner
-              ? `${firstName(ownerName)} can own “${form.title || 'this'}” while ${firstName(relatedTask.assignee.name)} handles ${relatedTask.title.toLowerCase()}. Ownership stays clear for both.`
-              : `${firstName(ownerName)} can ${VERB[form.category]} this while someone else handles a related chore. Ownership stays clear for both.`}
-          </p>
+        {/* RIGHT INFORMATION PANEL */}
+        <aside className="mental-preview">
+          <h2>{tr('Own the whole loop.')}</h2>
+          <h3>{tr('Notice it. Plan it.')}<br />{tr('Remember it. Follow through.')}</h3>
+          <p>{tr('An owner carries the responsibility, not just the reminder. Anyone can still help with the doing.')}</p>
+          <span className="mental-preview-label">{tr('CHORE OWNER ≠ MENTAL-LOAD OWNER')}</span>
+
+          {relatedTask ? (
+            <div className="mental-preview-assignment">
+              <span>{tr('MENTAL-LOAD OWNER')}</span>
+              <strong>{ownerName}</strong>
+              <span>{tr('RELATED CHORE')}</span>
+              <strong>{relatedTask.title}</strong>
+              <span>{tr('CHORE OWNER')}</span>
+              <strong>{relatedTask.assignee?.name || tr('Not assigned')}</strong>
+              <p>
+                {relatedTask.assignee?.id === form.owner
+                  ? tr('The same person is responsible for both planning and doing.')
+                  : tr('{owner} can own “{title}” while {doer} handles the chore. Ownership stays clear for both.', { owner: firstName(ownerName), title: form.title || tr('this'), doer: firstName(relatedTask.assignee?.name || tr('someone')) })}
+              </p>
+            </div>
+          ) : (
+            <p>
+              {tr(`{name} can ${VERB[form.category]} this while someone else handles a related chore. Ownership stays clear for both.`, { name: firstName(ownerName) })}</p>
+          )}
         </aside>
       </div>
     </>

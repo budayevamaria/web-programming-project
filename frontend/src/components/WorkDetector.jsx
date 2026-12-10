@@ -7,15 +7,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Brain, Check, ScanSearch, Sparkles } from 'lucide-react';
 import { post } from '../lib/api';
-import { MENTAL } from '../lib/format';
+import { MENTAL, translated } from '../lib/format';
+import { t as tr } from '../lib/i18n';
 
-export const WORK = {
+// Texts translate when read (WORK.physical.label in Russian shows Russian)
+export const WORK = translated({
   physical: { label: 'Physical work', short: 'Doing', blurb: 'Hands-on: cooking, cleaning, driving, caring', color: '#f1cfae' },
   planning: { label: 'Planning', short: 'Planning', blurb: MENTAL.planning.blurb, color: MENTAL.planning.color },
   remembering: { label: 'Remembering', short: 'Remembering', blurb: MENTAL.remembering.blurb, color: MENTAL.remembering.color },
   organizing: { label: 'Organizing', short: 'Organizing', blurb: 'Book, order, sort out the admin', color: MENTAL.organizing.color },
   coordinating: { label: 'Coordinating', short: 'Coordinating', blurb: MENTAL.coordinating.blurb, color: MENTAL.coordinating.color },
-};
+});
 export const WORK_KEYS = Object.keys(WORK);
 export const pct = (p) => `${Math.round((p || 0) * 100)}%`;
 
@@ -83,7 +85,7 @@ export function TaskWorkChip({ work }) {
   const sure = work.confident || work.source === 'person' || work.source === 'family';
   return (
     <span className={`work-chip ${sure ? '' : 'guess'}`} style={{ background: WORK[work.label].color }}
-      title={sure ? WORK[work.label].label : `${WORK[work.label].label}? HomeSync isn’t sure`}>
+      title={sure ? WORK[work.label].label : tr('{kind}? HomeSync isn’t sure', { kind: WORK[work.label].label })}>
       {WORK[work.label].short}{sure ? '' : '?'}
     </span>
   );
@@ -141,7 +143,7 @@ export function AskKind({ text, result, source = 'detector', question = 'Which k
           <button key={k} type="button" className="ask-option" disabled={Boolean(busy)} onClick={() => answer(k)}
             style={{ '--c': WORK[k].color }} aria-label={`${WORK[k].label}: ${WORK[k].blurb}`}>
             <i style={{ background: WORK[k].color }} />
-            {k === 'physical' ? 'Doing it (a chore)' : WORK[k].label}
+            {k === 'physical' ? tr('Doing it (a chore)') : WORK[k].label}
           </button>
         ))}
       </div>
@@ -183,41 +185,41 @@ export function TaskAnalyzerPanel({ analysis }) {
   const label = chosen || r?.label;
   let verdict = null;
   if (r) {
-    if (chosen) verdict = <>You said: <b>{WORK[chosen].label}</b></>;
-    else if (r.taught) verdict = <>Your family marked this as <b>{WORK[r.taught.label].label}</b></>;
-    else if (r.confident) verdict = <><b>{WORK[r.label].label}</b> · {pct(r.confidence)} sure</>;
-    else verdict = <>Not sure yet · best guess <b>{WORK[r.label].label.toLowerCase()}</b> ({pct(r.confidence)})</>;
+    if (chosen) verdict = <>{tr('You said:')}{' '}<b>{WORK[chosen].label}</b></>;
+    else if (r.taught) verdict = <>{tr('Your family marked this as')}{' '}<b>{WORK[r.taught.label].label}</b></>;
+    else if (r.confident) verdict = <><b>{WORK[r.label].label}</b>{' '}{tr('· {pct} sure', { pct: pct(r.confidence) })}</>;
+    else verdict = <>{tr('Not sure yet · best guess')}{' '}<b>{WORK[r.label].label.toLowerCase()}</b> ({pct(r.confidence)})</>;
   }
   const sure = r && (chosen || r.taught || r.confident);
   return (
     <section className="card stack-sm analyzer-panel" aria-live="polite">
       <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
-        <h2 className="h4 row" style={{ margin: 0, gap: 8 }}><ScanSearch size={16} /> Task analyzer</h2>
-        {loading && typed && <span className="tiny muted">analyzing…</span>}
+        <h2 className="h4 row" style={{ margin: 0, gap: 8 }}><ScanSearch size={16} />{' '}{tr('Task analyzer')}</h2>
+        {loading && typed && <span className="tiny muted">{tr('analyzing…')}</span>}
       </div>
       {!typed ? (
-        <p className="small muted" style={{ margin: 0 }}>Start typing the title to see what kind of work it is: the doing, or the thinking behind it.</p>
+        <p className="small muted" style={{ margin: 0 }}>{tr('Start typing the title to see what kind of work it is: the doing, or the thinking behind it.')}</p>
       ) : !r ? (
-        <p className="small muted" style={{ margin: 0 }}>Analyzing “{title.trim()}”…</p>
+        <p className="small muted" style={{ margin: 0 }}>{tr('Analyzing “{trim}”…', { trim: title.trim() })}</p>
       ) : (
         <>
           <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            {sure ? <WorkChip label={label} /> : <span className="work-chip unsure">Not sure</span>}
+            {sure ? <WorkChip label={label} /> : <span className="work-chip unsure">{tr('Not sure')}</span>}
             <span className="small">{verdict}</span>
           </div>
           <div className="tiny muted">
             {sure
               ? label === 'physical'
-                ? 'Physical work: it fits here as a chore.'
-                : 'Mental load: the thinking counts more when it’s saved as a responsibility.'
-              : 'Answer the question under the title and HomeSync learns from it.'}
+                ? tr('Physical work: it fits here as a chore.')
+                : tr('Mental load: the thinking counts more when it’s saved as a responsibility.')
+              : tr('Answer the question under the title and HomeSync learns from it.')}
           </div>
-          {(chosen || r.taught) && <div className="tiny muted" style={{ marginTop: 4 }}>What the model thought:</div>}
+          {(chosen || r.taught) && <div className="tiny muted" style={{ marginTop: 4 }}>{tr('What the model thought:')}</div>}
           <ProbabilityBars probabilities={r.probabilities} highlight={chosen || r.taught ? r.label : label} />
-          {model?.source === 'rules' && <div className="tiny muted">The ML service is offline: rough keyword guess.</div>}
+          {model?.source === 'rules' && <div className="tiny muted">{tr('The ML service is offline: rough keyword guess.')}</div>}
         </>
       )}
-      <Link to="/app/analyzer" className="tiny muted" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>Analyze a whole to-do list →</Link>
+      <Link to="/app/analyzer" className="tiny muted" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>{tr('Analyze a whole to-do list →')}</Link>
     </section>
   );
 }
@@ -229,7 +231,7 @@ export function TaskFormWorkHint({ analysis }) {
   const label = chosen || r.label;
 
   if (chosen === 'physical' || (!chosen && r.confident && label === 'physical')) {
-    return chosen ? <div className="work-hint quiet"><Check size={13} /> Thanks, HomeSync will remember this is a chore.</div> : null;
+    return chosen ? <div className="work-hint quiet"><Check size={13} />{' '}{tr('Thanks, HomeSync will remember this is a chore.')}</div> : null;
   }
 
   async function switchToResponsibility() {
@@ -244,9 +246,7 @@ export function TaskFormWorkHint({ analysis }) {
     return (
       <div className="work-hint ask">
         <div className="small">
-          <Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-          Is this the <b>doing</b>, or the <b>thinking</b> behind it? HomeSync isn’t sure
-          {model?.source === 'ml' ? ` (best guess: ${WORK[r.label].label.toLowerCase()}, ${pct(r.confidence)})` : ''}.
+          <Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />{tr('Is this the')}{' '}<b>{tr('doing')}</b>{tr(', or the')}{' '}<b>{tr('thinking')}</b>{' '}{tr('behind it? HomeSync isn’t sure')}{model?.source === 'ml' ? ` (${tr('best guess: {kind}, {pct}', { kind: WORK[r.label].label.toLowerCase(), pct: pct(r.confidence) })})` : ''}.
         </div>
         <AskKind text={title} result={r} source="task-form" question={null} compact onAnswered={answer} />
       </div>
@@ -259,23 +259,18 @@ export function TaskFormWorkHint({ analysis }) {
       <div className="stack-xs" style={{ flex: 1 }}>
         <div className="small">
           {r.taught && !chosen ? (
-            <>Your family marked this as <b>{WORK[label].label.toLowerCase()}</b>{r.taught.by ? ` (${r.taught.by})` : ''}.</>
+            <>{tr('Your family marked this as')}{' '}<b>{WORK[label].label.toLowerCase()}</b>{r.taught.by ? ` (${r.taught.by})` : ''}.</>
           ) : chosen ? (
-            <>Got it: <b>{WORK[label].label.toLowerCase()}</b>.</>
+            <>{tr('Got it:')}{' '}<b>{WORK[label].label.toLowerCase()}</b>.</>
           ) : (
-            <>This looks like mental load: <b>{WORK[label].label.toLowerCase()}</b> ({pct(r.confidence)} sure).</>
-          )}{' '}
-          Save it as a responsibility, so the thinking gets counted?
-        </div>
+            <>{tr('This looks like mental load:')}{' '}<b>{WORK[label].label.toLowerCase()}</b>{' '}{tr('({pct} sure).', { pct: pct(r.confidence) })}</>
+          )}{' '}{tr('Save it as a responsibility, so the thinking gets counted?')}</div>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-dark btn-sm" onClick={switchToResponsibility}>
-            Save as a responsibility <ArrowRight size={14} />
+          <button type="button" className="btn btn-dark btn-sm" onClick={switchToResponsibility}>{tr('Save as a responsibility')}{' '}<ArrowRight size={14} />
           </button>
           {!chosen && (
             <button type="button" className="btn btn-light btn-sm"
-              onClick={() => saveWorkLabel({ text: title, label: 'physical', result: r, source: 'task-form' }).then(() => answer('physical')).catch(() => {})}>
-              No, it’s a chore
-            </button>
+              onClick={() => saveWorkLabel({ text: title, label: 'physical', result: r, source: 'task-form' }).then(() => answer('physical')).catch(() => {})}>{tr('No, it’s a chore')}</button>
           )}
         </div>
       </div>
@@ -292,17 +287,13 @@ export function ResponsibilityFormWorkHint({ title, category }) {
   if (!r || workKey(r.text) !== key || answered[key] || r.label !== 'physical' || !r.confident) return null;
   return (
     <div className="work-hint physical" role="status">
-      <div className="small">
-        This sounds like the <b>doing</b> ({pct(r.probabilities.physical)} sure), which HomeSync tracks as a chore.
-      </div>
+      <div className="small">{tr('This sounds like the')}{' '}<b>{tr('doing')}</b>{' '}{tr('({pct} sure), which HomeSync tracks as a chore.', { pct: pct(r.probabilities.physical) })}</div>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <Link className="btn btn-dark btn-sm" to={`/app/tasks/new?title=${encodeURIComponent(title)}`}
-          onClick={() => !r.taught && saveWorkLabel({ text: title, label: 'physical', result: r, source: 'responsibility-form' }).catch(() => {})}>
-          Add it as a chore <ArrowRight size={14} />
+          onClick={() => !r.taught && saveWorkLabel({ text: title, label: 'physical', result: r, source: 'responsibility-form' }).catch(() => {})}>{tr('Add it as a chore')}{' '}<ArrowRight size={14} />
         </Link>
         <button type="button" className="btn btn-light btn-sm"
-          onClick={() => saveWorkLabel({ text: title, label: category, result: r, source: 'responsibility-form' }).then(() => setAnswered((a) => ({ ...a, [key]: category }))).catch(() => {})}>
-          No, it’s {WORK[category]?.label.toLowerCase() || 'mental load'}
+          onClick={() => saveWorkLabel({ text: title, label: category, result: r, source: 'responsibility-form' }).then(() => setAnswered((a) => ({ ...a, [key]: category }))).catch(() => {})}>{tr('No, it’s')}{' '}{WORK[category]?.label.toLowerCase() || tr('mental load')}
         </button>
       </div>
     </div>

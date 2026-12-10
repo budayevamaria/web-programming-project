@@ -1,5 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { get, post, setUnauthorizedHandler, tokenStore } from './api';
+import { setTheme, storedTheme } from './theme';
+import { setLang, storedLang } from './i18n';
+
+/** The theme and language saved in the account win over this device's, so it follows the person around. */
+const syncTheme = (u) => {
+  const t = u?.prefs?.theme;
+  if (t && t !== storedTheme()) setTheme(t);
+  const l = u?.prefs?.lang;
+  if (l && l !== storedLang()) setLang(l);
+};
 
 const AuthContext = createContext(null);
 
@@ -33,6 +43,7 @@ export function AuthProvider({ children }) {
     }
     get('/auth/me')
       .then(async ({ user: u }) => {
+        syncTheme(u);
         setUser(u);
         if (u.family) await refreshFamily();
       })
@@ -43,6 +54,7 @@ export function AuthProvider({ children }) {
   const finishAuth = useCallback(
     async ({ token, user: u }, remember = true) => {
       tokenStore.set(token, remember);
+      syncTheme(u);
       setUser(u);
       if (u.family) await refreshFamily();
       return u;
@@ -65,9 +77,15 @@ export function AuthProvider({ children }) {
     if (f) setFamily(f);
   }, []);
 
+  /** Sign in with a token the server just gave (after resetting a password). */
+  const signIn = useCallback((data) => finishAuth(data), [finishAuth]);
+
+  /** Update the signed-in user (e.g. remembered settings) without a reload. */
+  const updateUser = useCallback((u) => setUser(u), []);
+
   const value = useMemo(
-    () => ({ user, family, loading, login, register, logout, refreshFamily, setMembership }),
-    [user, family, loading, login, register, logout, refreshFamily, setMembership]
+    () => ({ user, family, loading, login, register, logout, refreshFamily, setMembership, signIn, updateUser }),
+    [user, family, loading, login, register, logout, refreshFamily, setMembership, signIn, updateUser]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,0 +1,551 @@
+
+/* MENTAL LOAD PAGE */
+
+.mental-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mental-toolbar .dash-button {
+  min-width: 220px;
+}
+
+/* INTRODUCTION */
+
+.mental-intro {
+  background: #dfe1ed;
+  border-radius: 26px;
+  padding: 24px;
+}
+
+.mental-intro h2 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.mental-intro p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 10px;
+  max-width: 900px;
+}
+
+/* CATEGORY COLORS */
+
+.mental-color-purple {
+  background: #b8b1da;
+}
+
+.mental-color-green {
+  background: #c6d99b;
+}
+
+.mental-color-beige {
+  background: #e9e9df;
+}
+
+.mental-color-lavender {
+  background: #dfe1ed;
+}
+
+/* CATEGORY STATISTICS */
+
+.mental-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mental-stat {
+  border-radius: 24px;
+  padding: 20px;
+  min-height: 135px;
+  color: #262626;
+  text-align: left;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  border: 2px solid transparent;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.mental-stat:hover {
+  transform: translateY(-2px);
+}
+
+.mental-stat.selected {
+  border-color: #262626;
+}
+
+.mental-stat strong {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mental-stat h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mental-stat span {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* SECTION HEADER */
+
+.mental-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mental-section-heading .dash-button {
+  min-width: 180px;
+}
+
+/* RESPONSIBILITIES */
+
+.mental-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.mental-card {
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 22px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.015);
+}
+
+.mental-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.mental-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mental-category {
+  font-size: 10px;
+  font-weight: 500;
+  color: #696969;
+  text-transform: uppercase;
+}
+
+.mental-card-title {
+  color: #262626;
+  font-size: 23px;
+  line-height: 1.3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mental-card-title:hover {
+  text-decoration: underline;
+}
+
+.mental-card-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.mental-related {
+  padding: 12px;
+  border-radius: 12px;
+  color: #262626;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.mental-related a {
+  color: inherit;
+}
+
+.mental-related a:hover {
+  text-decoration: underline;
+}
+
+/* CARD ACTIONS */
+
+.mental-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mental-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+  padding: 0;
+
+  background: #f5f5f5;
+  color: #262626;
+  border-radius: 50%;
+}
+
+.mental-icon-button:hover {
+  background: #dfe1ed;
+}
+
+.mental-delete:hover {
+  color: #a3361f;
+  background: #faece8;
+}
+
+.mental-muted {
+  font-size: 12px;
+  color: #777770;
+}
+
+/* FILTER */
+
+.mental-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.mental-filter button {
+  background: #ffffff;
+  color: #262626;
+  padding: 8px 15px;
+  font-size: 12px;
+}
+
+/* BALANCE */
+
+.mental-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.mental-balance-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mental-balance-label {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.mental-balance-label span {
+  color: #777770;
+}
+
+.mental-balance-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 30px;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+.mental-balance-fill {
+  height: 100%;
+  background: #b8b1da;
+  border-radius: 30px;
+  transition: width 0.25s;
+}
+
+/* EMPTY STATE */
+
+.mental-empty {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 40px;
+}
+
+.mental-empty p {
+  color: #777770;
+  font-size: 14px;
+}
+
+/* CREATE RESPONSIBILITY */
+
+.mental-form-toolbar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.mental-create-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.95fr)
+    minmax(0, 1fr);
+
+  align-items: start;
+  gap: 24px;
+}
+
+.mental-form {
+  background: #ffffff;
+  padding: 32px;
+  border-radius: 26px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  color-scheme: light;
+}
+
+.mental-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mental-field label {
+  color: #262626;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.mental-field input,
+.mental-field select,
+.mental-field textarea {
+  width: 100%;
+  min-height: 50px;
+
+  padding: 14px 16px;
+
+  background: #f5f5f5;
+  color: #262626;
+
+  border: 1px solid #e3e3e3;
+  border-radius: 14px;
+
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.mental-field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.mental-field input:focus,
+.mental-field select:focus,
+.mental-field textarea:focus {
+  outline: 2px solid #b8b1da;
+  outline-offset: 1px;
+}
+
+.mental-form .dash-button {
+  width: 100%;
+}
+
+.mental-error {
+  font-size: 13px;
+  color: #a3361f;
+}
+
+.mental-delete-button {
+  background: #faece8;
+  color: #a3361f;
+  font-size: 13px;
+}
+
+/* PREVIEW CARD */
+
+.mental-preview {
+  background: #b8b1da;
+  color: #262626;
+  padding: 26px;
+  border-radius: 26px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  overflow-wrap: anywhere;
+}
+
+.mental-preview h2 {
+  font-size: 27px;
+  font-weight: 600;
+}
+
+.mental-preview h3 {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.mental-preview p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mental-preview-label {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.mental-preview-assignment {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 18px;
+  padding: 18px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mental-preview-assignment span {
+  font-size: 10px;
+  color: #53515e;
+}
+
+.mental-preview-assignment strong {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.mental-preview .mental-preview-note {
+  font-size: 11px;
+  color: #53515e;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1150px) {
+  .mental-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mental-create-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .mental-intro,
+  .mental-form,
+  .mental-preview {
+    padding: 20px;
+  }
+
+  .mental-stat {
+    padding: 16px;
+  }
+
+  .mental-stat strong {
+    font-size: 28px;
+  }
+
+  .mental-stat h3 {
+    font-size: 15px;
+  }
+
+  .mental-stat span {
+    font-size: 11px;
+  }
+
+  .mental-section-heading {
+    flex-wrap: wrap;
+  }
+
+  .mental-toolbar .dash-button {
+    width: 100%;
+  }
+
+  .mental-card {
+    padding: 18px;
+  }
+
+  .mental-card-title {
+    font-size: 19px;
+  }
+
+  .mental-preview h2 {
+    font-size: 23px;
+  }
+}
+
+.mental-field-row {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 14px;
+}
+
+@media (max-width: 700px) {
+  .mental-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* HomeSync additions: toolbar with two buttons, Done button */
+
+.mental-toolbar {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mental-toolbar .dash-button-white {
+  min-width: 0;
+}
+
+.mental-card-actions .mental-done-button {
+  padding: 8px 14px;
+  border-radius: 50px;
+  background: #c6d99b;
+  color: #262626;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mental-card-actions .mental-done-button:hover {
+  background: #b7cc86;
+}
+
+button.mental-stat {
+  border: 2px solid transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mental-muted a {
+  color: inherit;
+  text-decoration: underline;
+}

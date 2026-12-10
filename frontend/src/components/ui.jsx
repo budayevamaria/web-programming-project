@@ -1,21 +1,67 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Users } from 'lucide-react';
 import { get } from '../lib/api';
+import { t } from '../lib/i18n';
 
-export function Avatar({ name = '?', color = '#e0e3ed', size = 40 }) {
-  const initials = name
+/** Profile photo when there is one (src), otherwise coloured initials. */
+export function Avatar({ name = '?', color = '#e0e3ed', size = 40, src = null }) {
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [src]);
+  const initials = (name || '?')
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join('');
+  const photo = src && !broken;
   return (
     <span
-      className="avatar"
+      className={`avatar${photo ? ' avatar-photo' : ''}`}
       style={{ width: size, height: size, background: color, fontSize: Math.round(size * 0.38) }}
       aria-hidden="true"
     >
-      {initials}
+      {photo ? <img src={src} alt="" onError={() => setBroken(true)} /> : initials}
     </span>
+  );
+}
+
+/** Small round icons for people in drop-downs. */
+export const PersonIcon = ({ person, size = 22 }) => (
+  <Avatar name={person.name} color={person.avatarColor} src={person.avatarUrl} size={size} />
+);
+export const EveryoneIcon = ({ size = 22 }) => (
+  <span className="assignee-everyone" style={{ width: size, height: size }} aria-hidden="true">
+    <Users size={Math.round(size * 0.55)} />
+  </span>
+);
+/** Family members as drop-down options. */
+export const memberOptions = (members) => members.map((m) => ({ value: m.id, label: m.name, icon: <PersonIcon person={m} /> }));
+
+/** Who a task is for: their avatar and first name, or "Everyone". */
+export function AssigneeChip({ person, size = 24 }) {
+  return (
+    <span className="assignee-chip">
+      {person ? (
+        <Avatar name={person.name} color={person.avatarColor} src={person.avatarUrl} size={size} />
+      ) : (
+        <span className="assignee-everyone" style={{ width: size, height: size }} aria-hidden="true">
+          <Users size={Math.round(size * 0.55)} />
+        </span>
+      )}
+      {person ? person.name.split(' ')[0] : t('Everyone')}
+    </span>
+  );
+}
+
+/** An on/off setting: a switch with its text. */
+export function Switch({ checked, onChange, children, disabled }) {
+  return (
+    <label className="hs-switch">
+      <input type="checkbox" role="switch" className="hs-switch-input" checked={checked} disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)} />
+      <span className="hs-switch-track" aria-hidden="true" />
+      <span>{children}</span>
+    </label>
   );
 }
 
@@ -30,12 +76,12 @@ export function Field({ label, hint, error, children }) {
   );
 }
 
-export function Loader({ label = 'Loading…' }) {
+export function Loader({ label }) {
   return (
     <div className="loader" role="status">
       <div className="stack-sm" style={{ alignItems: 'center' }}>
         <div className="spinner" />
-        <span className="small">{label}</span>
+        <span className="small">{label ?? t('Loading…')}</span>
       </div>
     </div>
   );
@@ -54,7 +100,7 @@ export function Empty({ children }) {
 export function useApi(path, deps = []) {
   const [state, setState] = useState({ data: null, error: null, loading: true });
   const [tick, setTick] = useState(0);
-  const reload = useCallback(() => setTick((t) => t + 1), []);
+  const reload = useCallback(() => setTick((n) => n + 1), []);
 
   useEffect(() => {
     if (!path) return undefined;

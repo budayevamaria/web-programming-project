@@ -28,6 +28,11 @@ services:
       PREMIUM_PRICE_KZT: ${PREMIUM_PRICE_KZT:-2990}
       PREMIUM_DAYS: ${PREMIUM_DAYS:-30}
       HALYK_ENV: ${HALYK_ENV:-mock}
+      # Email for "Forgot password". Without SMTP_URL the emails are written to the server log instead.
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-HomeSync <no-reply@homesync.local>}
+      # Port of the Halyk simulator; change it if 4100 is busy (e.g. HALYK_MOCK_PORT=4101 in a .env next to this file)
+      HALYK_MOCK_PORT: ${HALYK_MOCK_PORT:-4100}
       HALYK_CLIENT_ID: ${HALYK_CLIENT_ID:-}
       HALYK_CLIENT_SECRET: ${HALYK_CLIENT_SECRET:-}
       HALYK_TERMINAL: ${HALYK_TERMINAL:-}
@@ -36,7 +41,7 @@ services:
       - mongo
     ports:
       - "5000:5000"
-      - "4100:4100" # Halyk ePay simulator (HALYK_ENV=mock)
+      - "${HALYK_MOCK_PORT:-4100}:${HALYK_MOCK_PORT:-4100}" # Halyk ePay simulator (HALYK_ENV=mock)
 
   frontend:
     build: ./frontend

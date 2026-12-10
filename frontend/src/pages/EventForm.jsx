@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Topbar } from '../components/Layout';
-import { ErrorBox, Field, Loader } from '../components/ui';
+import { Avatar, ErrorBox, Loader, Switch } from '../components/ui';
+import Select, { Dot } from '../components/Select';
+import DatePicker from '../components/DatePicker';
+import TimePicker, { addMinutes, toMinutes } from '../components/TimePicker';
 import { useAuth } from '../lib/auth';
 import { del, get, patch, post } from '../lib/api';
-import { EVENT_KIND, firstName, joinNames, REMINDERS, reminderLabel, time, toDateInput } from '../lib/format';
+import { EVENT_COLOR, EVENT_KIND, firstName, joinNames, REMINDERS, reminderLabel, toDateInput } from '../lib/format';
+import { t, locale } from '../lib/i18n';
+import '../styles/event.css';
 
 const pad = (n) => String(n).padStart(2, '0');
 const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -65,10 +69,14 @@ export default function EventForm() {
   const start = new Date(`${form.date}T${form.startTime || '00:00'}`);
   const end = new Date(`${form.date}T${form.endTime || '00:00'}`);
   const names = members.filter((m) => form.participants.includes(m.id)).map((m) => firstName(m.name));
+  const formattedDate = form.date
+    ? start.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+    : t('Date not selected');
 
   async function submit(e) {
     e.preventDefault();
-    if (end <= start) return setError(new Error('End time must be after the start.'));
+    if (end <= start) return setError(new Error(t('End time must be later than start time.')));
+    if (form.participants.length === 0) return setError(new Error(t('Please select at least one participant.')));
     setBusy(true);
     setError(null);
     const body = {
@@ -94,88 +102,125 @@ export default function EventForm() {
   }
 
   async function remove() {
-    if (!window.confirm('Delete this event?')) return;
-    await del(`/events/${id}`);
-    navigate('/app/calendar', { replace: true });
+    if (!window.confirm(t('Delete this event?'))) return;
+    try {
+      await del(`/events/${id}`);
+      navigate('/app/calendar', { replace: true });
+    } catch (err) {
+      setError(err);
+    }
   }
 
   return (
     <>
       <Topbar crumb="Calendar" />
-      <div className="split">
-        <form className="card form" onSubmit={submit} style={{ padding: 32 }}>
-          <ErrorBox error={error} />
-          <Field label="Event title *">
-            <input className="input" required maxLength={120} value={form.title} onChange={set('title')} placeholder="Family dinner" autoFocus={!editing} />
-          </Field>
-          <Field label="Description">
-            <input className="input" maxLength={1000} value={form.description} onChange={set('description')} placeholder="An evening to catch up, cook and eat together." />
-          </Field>
-          <div className="form-row">
-            <Field label="Date *">
-              <input className="input" type="date" required value={form.date} onChange={set('date')} />
-            </Field>
-            <Field label="Kind">
-              <select className="select" value={form.category} onChange={set('category')}>
-                {Object.entries(EVENT_KIND).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-              </select>
-            </Field>
+
+      <div className="event-toolbar">
+        <Link to="/app/calendar" className="dash-button dash-button-white">{t('← Back to calendar')}</Link>
+      </div>
+
+      <div className="event-create-grid">
+        {/* EVENT FORM */}
+        <form className="event-form" onSubmit={submit}>
+          <div className="event-field">
+            <label htmlFor="event-title">{t('Event title *')}</label>
+            <input id="event-title" placeholder={t('Enter event title')} maxLength={120} required autoFocus={!editing}
+              value={form.title} onChange={set('title')} />
           </div>
-          <div className="form-row">
-            <Field label="Start time *">
-              <input className="input" type="time" required value={form.startTime} onChange={set('startTime')} />
-            </Field>
-            <Field label="End time *">
-              <input className="input" type="time" required value={form.endTime} onChange={set('endTime')} />
-            </Field>
+
+          <div className="event-field">
+            <label htmlFor="event-description">{t('Description')}</label>
+            <textarea id="event-description" placeholder={t('Add event details')} rows={2} maxLength={1000}
+              value={form.description} onChange={set('description')} />
           </div>
-          <Field label="Location">
-            <input className="input" maxLength={120} value={form.location} onChange={set('location')} placeholder="Home · Dining room" />
-          </Field>
-          <div className="field">
-            <span className="label">Participants</span>
-            <div className="chips">
+
+          <div className="event-form-row">
+            <div className="event-field">
+              <label htmlFor="event-date">{t('Date *')}</label>
+              <DatePicker id="event-date" required value={form.date} onChange={(d) => setForm((f) => ({ ...f, date: d }))} />
+            </div>
+            <div className="event-field">
+              <label htmlFor="event-category">{t('Category')}</label>
+              <Select id="event-category" value={form.category} onChange={(v) => setForm((f) => ({ ...f, category: v }))}
+                options={Object.entries(EVENT_KIND).map(([k, v]) => ({ value: k, label: v.label, icon: <Dot className={`cal-color-${EVENT_COLOR[k]}`} /> }))} />
+            </div>
+          </div>
+
+          <div className="event-form-row">
+            <div className="event-field">
+              <label htmlFor="event-start">{t('Start time *')}</label>
+              <TimePicker id="event-start" value={form.startTime}
+                onChange={(v) =>
+                  setForm((f) => {
+                    // Moving the start keeps the event's length, so the end moves with it
+                    const length = toMinutes(f.endTime) - toMinutes(f.startTime);
+                    return { ...f, startTime: v, endTime: addMinutes(v, length > 0 ? length : 60) };
+                  })
+                } />
+            </div>
+            <div className="event-field">
+              <label htmlFor="event-end">{t('End time *')}</label>
+              <TimePicker id="event-end" value={form.endTime} after={form.startTime}
+                onChange={(v) => setForm((f) => ({ ...f, endTime: v }))} />
+            </div>
+          </div>
+
+          <div className="event-field">
+            <label htmlFor="event-location">{t('Location')}</label>
+            <input id="event-location" placeholder={t('Enter location')} maxLength={120} value={form.location} onChange={set('location')} />
+          </div>
+
+          <fieldset className="event-participants-field">
+            <legend>{t('Participants')}</legend>
+            <div className="event-participants hs-people">
               {members.map((m) => (
-                <label key={m.id} className="checkbox" style={{ fontSize: 13 }}>
-                  <input type="checkbox" checked={form.participants.includes(m.id)} onChange={() => toggle(m.id)} />
-                  {firstName(m.name)}
+                <label key={m.id} className="hs-person-chip">
+                  <input type="checkbox" className="hs-visually-hidden" checked={form.participants.includes(m.id)} onChange={() => toggle(m.id)} />
+                  <Avatar name={m.name} color={m.avatarColor} src={m.avatarUrl} size={26} />
+                  <span>{m.name}</span>
+                  <svg className="hs-chip-tick" viewBox="0 0 14 14" aria-hidden="true">
+                    <path d="M3 7.3 5.8 10 11 4.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </label>
               ))}
             </div>
+          </fieldset>
+
+          <div className="event-field">
+            <label htmlFor="event-reminder">{t('Reminder')}</label>
+            <Select id="event-reminder" value={form.reminderMinutes ?? ''}
+              onChange={(v) => setForm((f) => ({ ...f, reminderMinutes: v }))}
+              options={REMINDERS.map(([v, l]) => ({ value: v, label: l }))} />
           </div>
-          <Field label="Reminder">
-            <select className="select" value={form.reminderMinutes ?? ''} onChange={(e) => setForm((f) => ({ ...f, reminderMinutes: e.target.value === '' ? null : Number(e.target.value) }))}>
-              {REMINDERS.map(([v, l]) => <option key={l} value={v ?? ''}>{l}</option>)}
-            </select>
-          </Field>
-          <label className="checkbox">
-            <input type="checkbox" checked={form.notifyParticipants} onChange={set('notifyParticipants')} />
-            Notify all participants
-          </label>
-          <button className="btn btn-dark btn-block" disabled={busy}>{busy ? 'Saving…' : 'Save event →'}</button>
-          <button type="button" className="btn btn-light btn-block" onClick={() => navigate(-1)}>Cancel</button>
+
+          <Switch checked={form.notifyParticipants} onChange={(v) => setForm((f) => ({ ...f, notifyParticipants: v }))}>{t('Notify all participants')}</Switch>
+
+          {error && <p className="event-error" role="alert">{error.message}</p>}
+
+          <button type="submit" className="dash-button" disabled={busy}>{busy ? t('Saving…') : t('Save event →')}</button>
+          <button type="button" className="dash-button dash-button-light" onClick={() => navigate(-1)}>{t('Cancel')}</button>
+
           {editing && (
-            <button type="button" className="btn btn-danger btn-sm" style={{ alignSelf: 'flex-start' }} onClick={remove}>
-              <Trash2 size={14} /> Delete event
-            </button>
+            <button type="button" className="event-delete" onClick={remove}>{t('Delete event')}</button>
           )}
         </form>
 
-        <aside className={`card tone-${EVENT_KIND[form.category].tone} stack`} style={{ boxShadow: 'none', gap: 12 }}>
-          <h2 className="h2" style={{ fontSize: 24 }}>A seat for everyone.</h2>
-          <div className="h3" style={{ fontSize: 20 }}>{form.title || 'Your event'}</div>
-          <div className="eyebrow" style={{ color: 'var(--ink)', fontSize: 10 }}>
-            {start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+        {/* LIVE EVENT PREVIEW */}
+        <aside className="event-preview">
+          <h2>{t('A seat for everyone.')}</h2>
+          <h3>{form.title.trim() || t('Your event')}</h3>
+          <span className="event-preview-date">{formattedDate}</span>
+          <div className="event-preview-details">
+            <p>{form.startTime || t('Start time')} – {form.endTime || t('End time')}</p>
+            <p>{form.location || t('Location not selected')}</p>
+            <p>{names.length ? joinNames(names) : t('No participants selected')}</p>
           </div>
-          <div style={{ lineHeight: 1.5, fontSize: 14 }}>
-            {form.startTime && form.endTime ? `${time(start)}–${time(end)}` : ''}
-            {form.location && <><br />{form.location}</>}
-            {names.length > 0 && <><br />{joinNames(names)}</>}
-          </div>
-          <p className="small muted">
-            {form.reminderMinutes == null
-              ? 'No reminder will be sent.'
-              : `${form.notifyParticipants ? 'Everyone' : 'You'} will receive a reminder ${reminderLabel(form.reminderMinutes).toLowerCase()} the event.`.replace('before the event', 'before the event').replace('at the time the event', 'when the event starts')}
+          {form.description && <p className="event-preview-description">{form.description}</p>}
+          <p className="event-preview-reminder">
+            {form.reminderMinutes == null ? t('No reminder selected.') : `Reminder: ${reminderLabel(form.reminderMinutes).toLowerCase()}.`}
+          </p>
+          <p className="event-preview-note">
+            {form.notifyParticipants ? t('Everyone taking part will get the reminder.') : t('Only you will get the reminder.')}
           </p>
         </aside>
       </div>

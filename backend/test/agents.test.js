@@ -113,3 +113,28 @@ test('if the agents fail, the chat still answers (rule-based without a key)', as
     console.warn = warn;
   }
 });
+
+test('records give the app totals and summarise follow-ups from assigning chores', () => {
+  const members = [
+    { id: 'n', name: 'Nika Miller', activeChores: 2, responsibilities: 1, share: 70, completedChores: 0 },
+    { id: 'a', name: 'Anna Miller', activeChores: 0, responsibilities: 2, share: 30, completedChores: 0 },
+  ];
+  const r = householdRecords({
+    family: { name: 'The Millers' },
+    viewer: { name: 'Nika' },
+    analytics: { members, period: { days: 7 } },
+    tasks: [
+      { title: 'Laundry', assignee: 'n', status: 'todo', durationMinutes: 60, priority: 'medium', repeat: 'weekly' },
+      { title: 'Vacuum', assignee: 'n', status: 'todo', durationMinutes: 30, priority: 'low', repeat: 'none' },
+    ],
+    responsibilities: [
+      { title: 'Plan meals', category: 'planning', owner: 'n', status: 'active', repeat: 'weekly' },
+      { title: 'Plan trip', category: 'planning', owner: 'a', status: 'active' },
+      { title: 'Follow up: Vacuum', category: 'coordinating', owner: 'a', status: 'active', source: 'delegation' },
+    ],
+  });
+  assert.match(r, /- Nika: 2 active chores, about 90 minutes in total for one round of them; 1 mental-load responsibilities; 70%/);
+  assert.match(r, /- Anna: 0 active chores, about 0 minutes .*; 1 mental-load responsibilities and 1 follow-ups; 30%/);
+  assert.match(r, /- Anna: 1 \("Vacuum"\)/);
+  assert.doesNotMatch(r, /"Follow up: Vacuum" —/); // not listed as a separate responsibility
+});

@@ -20,6 +20,10 @@ async function requireAuth(req, _res, next) {
     }
     const user = await User.findById(payload.sub);
     if (!user) throw new HttpError(401, 'User no longer exists');
+    // A password change or reset signs out every session that started before it
+    if (user.passwordChangedAt && payload.iat * 1000 < user.passwordChangedAt.getTime() - 1000) {
+      throw new HttpError(401, 'Your password was changed. Please log in again.');
+    }
     req.user = user;
     next();
   } catch (err) {

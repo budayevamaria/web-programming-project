@@ -42,6 +42,7 @@ router.get(
     const analytics = buildAnalytics({ members, tasks, responsibilities, days, now });
     const nameOf = new Map(members.map((m) => [m.id, m.name]));
     const who = (id) => nameOf.get(String(id)) || '';
+    const assignedTo = (id) => (id == null ? 'Everyone' : who(id));
 
     const inPeriod = tasks
       .filter((t) => (t.dueAt >= from && t.dueAt <= now) || (t.completedAt && t.completedAt >= from) || t.status !== 'done')
@@ -71,7 +72,7 @@ router.get(
       line(['Chores']),
       line(['Title', 'Assigned to', 'Status', 'Due', 'Duration (min)', 'Priority', 'Repeats', 'Completed by', 'Completed at']),
       ...inPeriod.map((t) =>
-        line([t.title, who(t.assignee), t.status.replace('_', ' '), t.dueAt, t.durationMinutes, t.priority, t.repeat, who(t.completedBy), t.completedAt])
+        line([t.title, assignedTo(t.assignee), t.status.replace('_', ' '), t.dueAt, t.durationMinutes, t.priority, t.repeat, who(t.completedBy), t.completedAt])
       ),
       '',
       line(['Mental-load responsibilities']),

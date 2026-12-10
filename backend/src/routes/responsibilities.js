@@ -1,4 +1,5 @@
 const express = require('express');
+const { avatarUrl } = require('../models/User');
 const { z } = require('zod');
 const Responsibility = require('../models/Responsibility');
 const Task = require('../models/Task');
@@ -15,10 +16,17 @@ router.use(requireAuth, requireFamily);
 
 const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid id');
 const POPULATE = [
-  { path: 'owner', select: 'name avatarColor' },
-  { path: 'relatedTask', select: 'title assignee status', populate: { path: 'assignee', select: 'name' } },
+  { path: 'owner', select: 'name avatarColor avatarVersion' },
+  {
+    path: 'relatedTask',
+    select: 'title assignee createdBy status',
+    populate: [
+      { path: 'assignee', select: 'name' },
+      { path: 'createdBy', select: 'name avatarColor avatarVersion' },
+    ],
+  },
 ];
-const person = (u) => (u && u._id ? { id: u._id.toString(), name: u.name, avatarColor: u.avatarColor } : null);
+const person = (u) => (u && u._id ? { id: u._id.toString(), name: u.name, avatarColor: u.avatarColor, avatarUrl: avatarUrl(u) } : null);
 
 function serialize(r) {
   const t = r.relatedTask;
@@ -33,9 +41,10 @@ function serialize(r) {
     includes: r.includes,
     relatedTask:
       t && t._id
-        ? { id: t._id.toString(), title: t.title, status: t.status, assignee: person(t.assignee) }
+        ? { id: t._id.toString(), title: t.title, status: t.status, assignee: person(t.assignee), createdBy: person(t.createdBy) }
         : null,
     status: r.status,
+    source: r.source || 'person',
     completedAt: r.completedAt,
     createdAt: r.createdAt,
   };

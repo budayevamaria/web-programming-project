@@ -1,0 +1,64 @@
+/*
+ * Puts HomeSync's own screens (AI assistant, task analyzer, task details, billing …) on the new
+ * design's palette, so they match the pages that were taken from the new frontend.
+ */
+:root {
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --ink: #262626;
+  --muted: #777770;
+  --muted-2: #777770;
+  --line: #e4e3dd;
+  --sand: #e9e9df;
+  --olive: #c6d99b;
+  --mist: #dfe1ed;
+  --lavender: #b8b1da;
+  --danger: #a3361f;
+  --radius: 26px;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.015);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Old page headings in the new type scale */
+.dash-main .h1 {
+  font-size: 40px;
+  letter-spacing: -1px;
+}
+
+.dash-main .btn {
+  border-radius: 50px;
+}
+
+/* Pages and loaders inside the new shell */
+.dash-main > .alert,
+.dash-main > .loader {
+  margin: 0;
+}
+
+@media (max-width: 850px) {
+  .dash-main .h1 {
+    font-size: 32px;
+  }
+}
+
+/* Profile photos inside avatars */
+.avatar.avatar-photo {
+  overflow: hidden;
+}
+
+.avatar img,
+.family-avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.family-avatar {
+  overflow: hidden;
+}

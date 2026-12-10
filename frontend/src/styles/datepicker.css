@@ -1,0 +1,213 @@
+
+/* DATE INPUT */
+
+.hs-datepicker {
+  width: 100%;
+  min-width: 0;
+}
+
+.hs-datepicker .react-datepicker-wrapper,
+.hs-datepicker .react-datepicker__input-container {
+  width: 100%;
+}
+
+.hs-datepicker input {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 36px 14px 16px;
+  background: #f5f5f5;
+  color: #262626;
+  border: 1px solid #e3e3e3;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* POPUP */
+
+.hs-calendar-popper {
+  z-index: 2000 !important;
+}
+
+.hs-custom-calendar.react-datepicker {
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 24px;
+  padding: 16px;
+  font-family: Inter, Arial, sans-serif;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  color: #262626;
+}
+
+/* CALENDAR HEADER */
+
+.hs-custom-calendar .react-datepicker__header {
+  background: #ffffff;
+  border: none;
+  padding-top: 12px;
+}
+
+.hs-custom-calendar .react-datepicker__current-month {
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 18px;
+}
+
+/* MONTH NAVIGATION */
+
+.hs-custom-calendar .react-datepicker__navigation {
+  top: 18px;
+  background: #f5f5f5;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+
+.hs-custom-calendar .react-datepicker__navigation--previous {
+  left: 15px;
+}
+
+.hs-custom-calendar .react-datepicker__navigation--next {
+  right: 15px;
+}
+
+.hs-custom-calendar .react-datepicker__navigation-icon::before {
+  border-color: #262626;
+  border-width: 2px 2px 0 0;
+  width: 7px;
+  height: 7px;
+}
+
+.hs-custom-calendar .react-datepicker__navigation:hover {
+  background: #dfe1ed;
+}
+
+/* WEEKDAYS */
+
+.hs-custom-calendar .react-datepicker__day-name {
+  color: #777770;
+  font-size: 11px;
+  font-weight: 500;
+  width: 34px;
+  margin: 3px;
+}
+
+/* DAYS */
+
+.hs-custom-calendar .react-datepicker__month {
+  margin: 0;
+}
+
+.hs-custom-calendar .react-datepicker__day {
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  margin: 3px;
+  font-size: 13px;
+  color: #262626;
+  background: #f5f5f5;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.hs-custom-calendar .react-datepicker__day:hover {
+  background: #dfe1ed;
+  border-radius: 10px;
+}
+
+.hs-custom-calendar .react-datepicker__day--outside-month {
+  color: #aaaaaa;
+  background: transparent;
+}
+
+/* SELECTED DAY */
+
+.hs-custom-calendar .react-datepicker__day--selected,
+.hs-custom-calendar .react-datepicker__day--keyboard-selected {
+  background: #c6d99b;
+  color: #262626;
+  font-weight: 700;
+}
+
+.hs-custom-calendar .react-datepicker__day--selected:hover {
+  background: #b8cc8d;
+}
+
+/* TODAY */
+
+.hs-custom-calendar .react-datepicker__day--today {
+  box-shadow: inset 0 0 0 1px #8c9e63;
+  font-weight: 600;
+}
+
+/* TODAY BUTTON */
+
+.hs-custom-calendar .react-datepicker__today-button {
+  border: none;
+  background: #dfe1ed;
+  color: #262626;
+  border-radius: 50px;
+  margin-top: 14px;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hs-custom-calendar .react-datepicker__today-button:hover {
+  background: #b8b1da;
+}
+
+/* CLEAR BUTTON */
+
+.hs-datepicker .react-datepicker__close-icon {
+  background: transparent;
+  padding-right: 12px;
+}
+
+.hs-datepicker .react-datepicker__close-icon::after {
+  background: #dfe1ed;
+  color: #262626;
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 400px) {
+  .hs-custom-calendar.react-datepicker {
+    padding: 10px;
+  }
+
+  .hs-custom-calendar .react-datepicker__day,
+  .hs-custom-calendar .react-datepicker__day-name {
+    width: 29px;
+    margin: 2px;
+  }
+}
+
+/* Calendar icon in the field, and focus like the other inputs */
+.hs-datepicker input {
+  padding-left: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23262626%27 stroke-width=%271.5%27 stroke-linecap=%27round%27%3E%3Crect x=%272%27 y=%273.2%27 width=%2712%27 height=%2710.8%27 rx=%272.2%27/%3E%3Cpath d=%27M2 6.6h12M5.2 1.8v2.6M10.8 1.8v2.6%27/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 15px center;
+}
+
+.hs-datepicker input:hover {
+  border-color: #c9c9c0;
+}
+
+.hs-datepicker input:focus {
+  outline: 2px solid #c6d99b;
+  outline-offset: 1px;
+  border-color: #8c9e63;
+  background-color: #ffffff;
+}
+
+/* Smaller, for the quick-event pop-up */
+.hs-datepicker-sm input {
+  min-height: 44px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-radius: 12px;
+}

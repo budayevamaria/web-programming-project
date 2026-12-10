@@ -5,6 +5,8 @@
  *  Chore effort        = durationMinutes / 10 × priority weight
  *                        (low 0.8, medium 1.0, high 1.25) → a 1-hour medium chore = 6 points
  *  Responsibility effort = 4 points (≈ 40 minutes of thinking), × 1.5 when it repeats
+ *  Delegation effort     = 2 points (≈ 20 minutes of following up) for assigning a chore
+ *                        to someone else
  *
  * A person's estimated effort for a period counts
  *   – chores currently assigned to them and not yet done,
@@ -15,6 +17,7 @@
 
 const PRIORITY_WEIGHT = { low: 0.8, medium: 1, high: 1.25 };
 const RESPONSIBILITY_POINTS = 4;
+const DELEGATION_POINTS = 2;
 const REPEAT_MULTIPLIER = 1.5;
 const MENTAL_CATEGORIES = ['planning', 'remembering', 'organizing', 'coordinating'];
 const CHECK_IN_THRESHOLD = 45; // % share of effort that prompts a gentle check-in
@@ -29,6 +32,7 @@ function choreEffort(task) {
 }
 
 function responsibilityEffort(resp) {
+  if (resp.source === 'delegation') return DELEGATION_POINTS;
   return round1(RESPONSIBILITY_POINTS * (resp.repeat && resp.repeat !== 'none' ? REPEAT_MULTIPLIER : 1));
 }
 
@@ -105,6 +109,7 @@ function buildAnalytics({ members, tasks, responsibilities, days = 7, now = new 
         id: m.id,
         name: m.name,
         avatarColor: m.avatarColor,
+        avatarUrl: m.avatarUrl || null,
         activeChores: 0,
         completedChores: 0,
         responsibilities: 0,
@@ -194,7 +199,7 @@ function buildAnalytics({ members, tasks, responsibilities, days = 7, now = new 
     checkIn,
     method: {
       chore: 'Chores: 1 point per 10 minutes, × 0.8 low / 1.0 medium / 1.25 high priority.',
-      responsibility: `Mental-load responsibilities: ${RESPONSIBILITY_POINTS} points each (≈ 40 minutes of thinking), × ${REPEAT_MULTIPLIER} when they repeat.`,
+      responsibility: `Mental-load responsibilities: ${RESPONSIBILITY_POINTS} points each (≈ 40 minutes of thinking), × ${REPEAT_MULTIPLIER} when they repeat. Assigning a chore to someone else: ${DELEGATION_POINTS} points for following up.`,
       scope: `Counts active assignments plus work completed in the last ${days} days.`,
     },
   };
@@ -207,6 +212,7 @@ module.exports = {
   mentalCounts,
   gini,
   PRIORITY_WEIGHT,
+  DELEGATION_POINTS,
   MENTAL_CATEGORIES,
   CHECK_IN_THRESHOLD,
 };

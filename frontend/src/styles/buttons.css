@@ -1,0 +1,139 @@
+/* One way for every button on the site to look and respond (loaded last, after theme.css).
+   Colours stay as each design set them; this adds the same hover, press, focus and disabled states. */
+
+:is(.dash-button, .auth-button, .hs-button, .btn, .member-remove-button) {
+  position: relative;
+  gap: 8px;
+  border: 0;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease,
+    filter 0.18s ease;
+}
+
+/* Hover: lift a little with a soft shadow (instead of fading) */
+:is(.dash-button, .auth-button, .hs-button, .btn, .member-remove-button):hover:not(:disabled) {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(38, 38, 38, 0.14);
+}
+
+/* Dark buttons get lighter on hover */
+:is(.dash-button, .auth-button, .hs-button, .btn-dark):not(
+    .dash-button-white, .dash-button-light, .dash-button-purple,
+    .auth-button-light, .auth-button-purple,
+    .hs-button-light, .hs-button-green
+  ):hover:not(:disabled) {
+  background-color: #3d3d3d;
+}
+
+/* Light, white and coloured buttons get a touch darker on hover */
+:is(.dash-button-white, .hs-button-light, .btn-white):hover:not(:disabled) {
+  background-color: #f3f3ef;
+  box-shadow: 0 6px 16px rgba(38, 38, 38, 0.1), 0 0 0 1px rgba(38, 38, 38, 0.06);
+}
+
+:is(.dash-button-light, .auth-button-light, .btn-light):hover:not(:disabled) {
+  background-color: #ebebe6;
+}
+
+:is(.dash-button-purple, .auth-button-purple, .hs-button-green, .btn-olive, .btn-mist):hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+/* Press: sink back down */
+:is(.dash-button, .auth-button, .hs-button, .btn, .member-remove-button):active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 2px 6px rgba(38, 38, 38, 0.12);
+  transition-duration: 0.05s;
+}
+
+/* Keyboard focus: the same green ring as the fields */
+:is(.dash-button, .auth-button, .hs-button, .btn, .member-remove-button):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #c6d99b;
+}
+
+/* Disabled: clearly not clickable, not just "grey" */
+/* "html" makes this outrank the older button:disabled rules */
+html :is(.dash-button, .auth-button, .hs-button, .btn, .member-remove-button):disabled,
+html :is(.dash-button, .auth-button, .hs-button, .btn)[aria-disabled='true'] {
+  opacity: 1;
+  background: #e4e4de !important;
+  color: #9a9a92 !important;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  cursor: not-allowed;
+}
+
+/* Red "remove" button */
+.member-remove-button:hover:not(:disabled) {
+  background-color: #961f18 !important;
+}
+
+/* ---- Round icon buttons (edit, delete, bell, close...) ---- */
+:is(.tasks-action, .dash-icon-button, .mental-icon-button, .avatar-picker-close, .family-copy-button) {
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+:is(.tasks-action, .mental-icon-button):hover {
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(38, 38, 38, 0.12);
+}
+
+:is(.tasks-action, .dash-icon-button, .mental-icon-button, .avatar-picker-close, .family-copy-button):active {
+  transform: scale(0.92);
+}
+
+:is(.tasks-action, .dash-icon-button, .mental-icon-button, .avatar-picker-close, .family-copy-button):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #c6d99b;
+}
+
+:is(.tasks-delete, .mental-delete-button):hover {
+  color: #b3261e;
+  background-color: #fbeceb;
+}
+
+.avatar-picker-close:hover {
+  background-color: #ebebe6;
+}
+
+/* ---- Text buttons (Mark all as read, Delete task, Manage roles...) ---- */
+:is(.notif-read-all, .task-delete-link, .family-role-switch, .member-remove-link, .profile-photo-remove) {
+  border-radius: 6px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+:is(.notif-read-all, .family-role-switch):hover {
+  color: #000000;
+  text-decoration-thickness: 2px;
+}
+
+:is(.task-delete-link, .member-remove-link, .profile-photo-remove):hover {
+  color: #8f1d17;
+  text-decoration-thickness: 2px;
+}
+
+:is(.notif-read-all, .task-delete-link, .family-role-switch, .member-remove-link, .profile-photo-remove):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #c6d99b;
+}
+
+/* People who prefer less motion get no lift or press */
+@media (prefers-reduced-motion: reduce) {
+  :is(.dash-button, .auth-button, .hs-button, .btn, .member-remove-button, .tasks-action, .dash-icon-button) {
+    transition: background-color 0.15s ease, color 0.15s ease;
+    transform: none !important;
+  }
+}

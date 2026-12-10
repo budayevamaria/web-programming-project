@@ -25,6 +25,8 @@ Treat these records as facts provided by the user.
 Pass the records that are relevant to each specialist you call,
 including frequency, duration and ownership, so they do not have to guess.
 Durations are the family's own estimates for one occurrence.
+The "TOTALS" lines were calculated by the app from these records:
+use them as they are instead of adding the numbers up again.
 A "PREVIOUS CONVERSATION" block, if present, is earlier chat context.
 Answer the "CURRENT QUESTION".
 Keep the final answer readable in a chat window: short sections,
@@ -51,7 +53,7 @@ async function load() {
 /** The family's records, written out for the agents. */
 function householdRecords({ family, analytics, tasks, responsibilities, viewer }) {
   const nameOf = new Map(analytics.members.map((m) => [m.id, first(m.name)]));
-  const who = (id) => nameOf.get(String(id)) || 'Unknown (not assigned)';
+  const who = (id) => (id == null ? 'everyone in the family' : nameOf.get(String(id)) || 'Unknown (not assigned)');
   const lines = [`Family: ${family.name}`, `Person asking: ${viewer.name}`];
   lines.push(`Members: ${analytics.members.map((m) => first(m.name)).join(', ') || 'none'}`);
 
@@ -62,13 +64,37 @@ function householdRecords({ family, analytics, tasks, responsibilities, viewer }
   }
   if (!chores.length) lines.push('- none recorded');
 
-  const resp = responsibilities.filter((r) => r.status !== 'done').slice(0, 40);
+  const active = responsibilities.filter((r) => r.status !== 'done');
+  const followUps = active.filter((r) => r.source === 'delegation');
+  const resp = active.filter((r) => r.source !== 'delegation').slice(0, 40);
   lines.push('', `MENTAL-LOAD RESPONSIBILITIES (active, ${resp.length}):`);
   for (const r of resp) {
     const inc = r.includes ? `; includes: ${r.includes.replace(/\s+/g, ' ').slice(0, 160)}` : '';
     lines.push(`- "${r.title}" — ${r.category}, owned by ${who(r.owner)}; frequency: ${REPEAT[r.repeat] || REPEAT.none}${inc}`);
   }
   if (!resp.length) lines.push('- none recorded');
+
+  // Added automatically when someone assigns a chore to another person: summarised, not listed
+  if (followUps.length) {
+    lines.push('', 'FOLLOW-UPS (coordinating: chores a person assigned to someone else and keeps track of):');
+    const byOwner = new Map();
+    for (const r of followUps) byOwner.set(who(r.owner), [...(byOwner.get(who(r.owner)) || []), r.title.replace(/^Follow up: /, '')]);
+    for (const [name, titles] of byOwner) {
+      lines.push(`- ${name}: ${titles.length} (${titles.slice(0, 8).map((t) => `"${t}"`).join(', ')}${titles.length > 8 ? ', …' : ''})`);
+    }
+  }
+
+  lines.push('', 'TOTALS (calculated by HomeSync):');
+  for (const m of analytics.members) {
+    const mine = chores.filter((t) => String(t.assignee) === m.id);
+    const minutes = mine.reduce((a, t) => a + (Number(t.durationMinutes) || 0), 0);
+    const fu = followUps.filter((r) => String(r.owner) === m.id).length;
+    const share = m.share != null ? `; ${m.share}% of the family's estimated effort` : '';
+    lines.push(
+      `- ${first(m.name)}: ${mine.length} active chores, about ${minutes} minutes in total for one round of them; ` +
+        `${m.responsibilities - fu} mental-load responsibilities${fu ? ` and ${fu} follow-ups` : ''}${share}`
+    );
+  }
 
   lines.push('', `COMPLETED IN THE LAST ${analytics.period.days} DAYS:`);
   for (const m of analytics.members) {
@@ -91,6 +117,7 @@ function buildInput(messages, data) {
     parts.push(`PREVIOUS CONVERSATION:\n${history.map((m) => `${m.role === 'user' ? 'User' : 'HomeSync AI'}: ${clip(m.content)}`).join('\n')}`);
   }
   parts.push(`CURRENT QUESTION:\n${question}`);
+  if (data.lang === 'ru') parts.push('LANGUAGE: the person uses HomeSync in Russian. Reply in Russian.');
   return parts.join('\n\n');
 }
 

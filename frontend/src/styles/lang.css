@@ -1,0 +1,90 @@
+/* Language: the RU / EN button in the top bar and on public pages, and the picker in the profile. */
+
+/* top bar: a round button the size of the theme toggle, with two letters */
+.dash-icon-button.lang-toggle {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: background-color 0.18s ease;
+}
+
+.dash-icon-button.lang-toggle:hover {
+  background: #efefe9;
+}
+
+/* public header (landing, log in): next to "Log in" */
+.hs-lang-button {
+  min-width: 52px;
+  padding-left: 14px;
+  padding-right: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* profile → Appearance → Language */
+.profile-subtitle {
+  margin: 18px 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lang-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #e3e3e3;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.lang-option:hover {
+  transform: translateY(-1px);
+  border-color: #c9c9c0;
+}
+
+.lang-option.selected {
+  border-color: #8c9e63;
+  box-shadow: 0 0 0 3px #e3edc6;
+}
+
+.lang-option:focus-within {
+  outline: 2px solid #c6d99b;
+  outline-offset: 2px;
+}
+
+.lang-option-code {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #f1f1ec;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lang-option.selected .lang-option-code {
+  background: #c6d99b;
+  color: #262626;
+}
+
+@media (max-width: 720px) {
+  .lang-picker {
+    grid-template-columns: 1fr;
+  }
+}

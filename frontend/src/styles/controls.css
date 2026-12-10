@@ -1,0 +1,212 @@
+/* Checkboxes, radio buttons and switches in the site's style.
+   "html input[...]" outranks the older ".x input" rules, so every page gets the same look. */
+
+html input[type='checkbox']:not(.hs-switch-input):not(.hs-visually-hidden),
+html input[type='radio'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  border: 1.5px solid #c9c9c0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+html input[type='radio'] {
+  border-radius: 50%;
+}
+
+/* the tick */
+html input[type='checkbox']:not(.hs-switch-input):not(.hs-visually-hidden)::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 26%, 86% 12%, 38% 72%);
+  transform: scale(0);
+  transition: transform 0.15s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+/* the dot */
+html input[type='radio']::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: scale(0);
+  transition: transform 0.15s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+html input[type='checkbox']:not(.hs-switch-input):not(.hs-visually-hidden):checked,
+html input[type='radio']:checked {
+  background: #262626;
+  border-color: #262626;
+}
+
+/* same weight as the hidden-tick rule above, so this one wins */
+html input[type='checkbox']:not(.hs-switch-input):not(.hs-visually-hidden):checked::before,
+html input[type='radio']:checked::before {
+  transform: scale(1);
+}
+
+html input[type='checkbox']:not(.hs-switch-input):not(.hs-visually-hidden):hover:not(:disabled),
+html input[type='radio']:hover:not(:disabled) {
+  border-color: #262626;
+}
+
+html input[type='checkbox']:focus-visible,
+html input[type='radio']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #c6d99b;
+}
+
+html input[type='checkbox']:disabled,
+html input[type='radio']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Text next to a box lines up with it */
+.auth-checkbox,
+.task-checkbox,
+.event-checkbox {
+  gap: 10px !important;
+  font-size: 14px !important;
+  line-height: 1.4;
+}
+
+/* ---- Switch (on/off settings such as "Notify ...") ---- */
+.hs-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #262626;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hs-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.hs-switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  border-radius: 50px;
+  background: #dcdcd4;
+  transition: background 0.2s;
+}
+
+.hs-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+
+.hs-switch-input:checked + .hs-switch-track {
+  background: #262626;
+}
+
+.hs-switch-input:checked + .hs-switch-track::after {
+  transform: translateX(16px);
+}
+
+.hs-switch:hover .hs-switch-input:not(:checked) + .hs-switch-track {
+  background: #cfcfc6;
+}
+
+.hs-switch-input:focus-visible + .hs-switch-track {
+  box-shadow: 0 0 0 3px #c6d99b;
+}
+
+.hs-switch-input:disabled + .hs-switch-track {
+  opacity: 0.45;
+}
+
+/* ---- Hidden checkbox inside a chip (still reachable by keyboard and screen readers) ---- */
+.hs-visually-hidden {
+  position: absolute !important;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* ---- People chips (event participants) ---- */
+.hs-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hs-person-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border: 1.5px solid #e3e3e3;
+  border-radius: 50px;
+  background: #ffffff;
+  color: #262626;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.hs-person-chip:hover {
+  border-color: #262626;
+}
+
+.hs-person-chip:has(input:checked) {
+  background: #262626;
+  border-color: #262626;
+  color: #ffffff;
+}
+
+.hs-person-chip:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px #c6d99b;
+}
+
+.hs-person-chip .hs-chip-tick {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.hs-person-chip:has(input:checked) .hs-chip-tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hs-person-chip .avatar {
+  box-shadow: 0 0 0 2px #ffffff;
+}

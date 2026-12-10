@@ -1,3 +1,5 @@
+import { getLang, t, tServer } from './i18n';
+
 const BASE = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'homesync.token';
 
@@ -15,6 +17,15 @@ export const tokenStore = {
       (remember ? sessionStorage : localStorage).removeItem(TOKEN_KEY);
     } catch {
       /* storage unavailable — session lasts until reload */
+    }
+  },
+  /** Swap in a new token where the current one is kept (after a password change). */
+  replace: (token) => {
+    try {
+      const remembered = Boolean(localStorage.getItem(TOKEN_KEY));
+      tokenStore.set(token, remembered);
+    } catch {
+      /* ignore */
     }
   },
   clear: () => {
@@ -41,7 +52,9 @@ export const setUnauthorizedHandler = (fn) => {
 };
 
 export async function api(path, { method = 'GET', body, signal } = {}) {
-  const headers = { Accept: 'application/json' };
+  // X-TZ-Offset lets the server work out "today" and "this week" on your clock, not its own
+  // X-Lang: the few texts the server writes into the family's data (starter chores...) come in this language
+  const headers = { Accept: 'application/json', 'X-TZ-Offset': String(new Date().getTimezoneOffset()), 'X-Lang': getLang() };
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -56,7 +69,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     });
   } catch (err) {
     if (err.name === 'AbortError') throw err;
-    throw new ApiError(0, 'Can’t reach HomeSync. Check that the server is running.');
+    throw new ApiError(0, t('Can’t reach HomeSync. Check that the server is running.'));
   }
 
   if (res.status === 204) return null;
@@ -64,7 +77,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   if (!res.ok) {
     if (res.status === 401 && token) onUnauthorized();
     const detail = data.details?.[0]?.message;
-    throw new ApiError(res.status, detail || data.error || 'Something went wrong', data.details);
+    throw new ApiError(res.status, tServer(detail || data.error) || t('Something went wrong'), data.details);
   }
   return data;
 }
@@ -75,7 +88,7 @@ export async function download(path, fallbackName) {
   const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, data.error || 'Download failed');
+    throw new ApiError(res.status, tServer(data.error) || t('Download failed'));
   }
   const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || fallbackName;
   const url = URL.createObjectURL(await res.blob());
