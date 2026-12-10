@@ -255,9 +255,11 @@ router.delete(
       throw new HttpError(400, 'The person who created the family can’t be removed');
     }
 
+    // Their open chores become tasks for everyone, so nobody follows up on them with one person any more
+    const theirOpen = await Task.find({ family: req.familyId, assignee: member._id, status: { $ne: 'done' } }, '_id').lean();
     const [tasks, resps] = await Promise.all([
       // Their open chores still need doing: they become tasks for everyone
-      Task.updateMany({ family: req.familyId, assignee: member._id, status: { $ne: 'done' } }, { assignee: null }),
+      Task.updateMany({ _id: { $in: theirOpen.map((t) => t._id) } }, { assignee: null }),
       // Their mental load doesn't vanish either: the admin who removed them takes it over
       Responsibility.updateMany(
         { family: req.familyId, owner: member._id, status: 'active', source: 'person' },
@@ -267,6 +269,7 @@ router.delete(
       Responsibility.deleteMany({ family: req.familyId, owner: member._id, status: 'active', source: 'delegation' }),
       Event.updateMany({ family: req.familyId }, { $pull: { participants: member._id } }),
       Family.updateOne({ _id: req.familyId }, { $pull: { members: member._id } }),
+      Responsibility.deleteMany({ relatedTask: { $in: theirOpen.map((t) => t._id) }, source: 'delegation' }),
     ]);
     member.family = null;
     member.familyRole = 'member';

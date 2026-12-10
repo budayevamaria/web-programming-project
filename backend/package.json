@@ -9,7 +9,7 @@
     "dev": "node --watch src/index.js",
     "seed": "node src/seed.js",
     "sync:delegations": "node src/scripts/syncDelegations.js",
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "@openai/agents": "^0.22.0",

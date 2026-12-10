@@ -115,10 +115,8 @@ when one person carries 45% or more of the effort.
 ### Invisible work detector
 
 **In the app**
-- **Task analyzer** (sidebar, or *Mental load* → *Task analyzer*): write or paste a to-do list, one
-  task per line. Each line is analyzed as you type and shows its kind of work, how sure the model is,
-  and all five probabilities. The summary shows how much of the list is invisible work.
-- **Task form:** when a new chore's title looks like mental load, the form suggests saving it as a
+- **Task form:** the title is analyzed as you type (the form's *Task analyzer* panel shows the kind of
+  work, how sure the model is and all five probabilities). When a new chore's title looks like mental load, the form suggests saving it as a
   responsibility instead and carries the title and category over. The responsibility form does the
   opposite ("This sounds like the doing").
 - **Task labels:** every chore is labelled with its kind of work when it is created (or with the

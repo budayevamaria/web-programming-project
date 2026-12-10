@@ -1,6 +1,6 @@
 /**
- * Invisible work detector: shared pieces for the Task analyzer, the task form and the
- * responsibility form. The model lives in the ML service (scikit-learn); people's answers
+ * Invisible work detector: shared pieces for the task form (its live "Task analyzer" panel), the
+ * task list and details, and the responsibility form. The model lives in the ML service (scikit-learn); people's answers
  * are saved and used to retrain it.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -88,17 +88,6 @@ export function TaskWorkChip({ work }) {
       title={sure ? WORK[work.label].label : tr('{kind}? HomeSync isn’t sure', { kind: WORK[work.label].label })}>
       {WORK[work.label].short}{sure ? '' : '?'}
     </span>
-  );
-}
-
-/** A thin bar split by probability. */
-export function StackedBar({ probabilities, height = 8 }) {
-  return (
-    <div className="work-stack" style={{ height }} aria-hidden="true">
-      {WORK_KEYS.map((k) => (
-        <span key={k} style={{ width: pct(probabilities?.[k]), background: WORK[k].color }} />
-      ))}
-    </div>
   );
 }
 
@@ -219,7 +208,6 @@ export function TaskAnalyzerPanel({ analysis }) {
           {model?.source === 'rules' && <div className="tiny muted">{tr('The ML service is offline: rough keyword guess.')}</div>}
         </>
       )}
-      <Link to="/app/analyzer" className="tiny muted" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>{tr('Analyze a whole to-do list →')}</Link>
     </section>
   );
 }

@@ -15,7 +15,6 @@ import Family from './pages/Family';
 import { InviteMember, InvitationSent } from './pages/Invite';
 import MentalLoad from './pages/MentalLoad';
 import ResponsibilityForm from './pages/ResponsibilityForm';
-import TaskAnalyzer from './pages/TaskAnalyzer';
 import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import { AiAssistant, TaskAnalysis, Workload, Recommendations } from './pages/Ai';
@@ -77,7 +76,8 @@ export default function App() {
         <Route path="mental-load" element={<MentalLoad />} />
         <Route path="mental-load/new" element={<ResponsibilityForm />} />
         <Route path="mental-load/:id/edit" element={<ResponsibilityForm />} />
-        <Route path="analyzer" element={<TaskAnalyzer />} />
+        {/* The Task analyzer page was removed: the task form detects the kind of work as you type */}
+        <Route path="analyzer" element={<Navigate to="/app/tasks" replace />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="family" element={<Family />} />
         <Route path="family/invite" element={<InviteMember />} />

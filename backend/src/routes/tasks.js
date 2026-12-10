@@ -1,5 +1,6 @@
 const express = require('express');
-const { avatarUrl } = require('../models/User');
+const User = require('../models/User');
+const { avatarUrl } = User;
 const { z } = require('zod');
 const Task = require('../models/Task');
 const Responsibility = require('../models/Responsibility');
@@ -7,6 +8,7 @@ const Activity = require('../models/Activity');
 const Comment = require('../models/Comment');
 const { PACKS, PACK_KEYS, starterTasks } = require('../services/starterPacks');
 const { tzOf } = require('../services/weekly');
+const { taskFilter, escapeRe } = require('../services/taskFilter');
 const { langOf } = require('../services/lang');
 const { requireAuth, requireFamily } = require('../middleware/auth');
 const { ah, validate, HttpError } = require('../middleware/errors');
@@ -84,29 +86,23 @@ function startOfWeek(d = new Date()) {
   return s;
 }
 
-// GET /api/tasks?view=all|mine|high|week&status=&q=&from=&to=&limit=
+// GET /api/tasks?view=all|mine|high|week&status=&assignee=&priority=&work=&due=&q=&from=&to=&limit=
+// (what each filter means: services/taskFilter.js)
 router.get(
   '/',
   ah(async (req, res) => {
     const family = req.familyId;
-    const { view = 'all', status, q, from, to } = req.query;
     const limit = Math.min(Number(req.query.limit) || 200, 500);
 
-    const filter = { family };
-    // "Mine" includes the tasks meant for everyone
-    if (view === 'mine') filter.assignee = { $in: [req.user._id, null] };
-    if (view === 'high') filter.priority = 'high';
-    if (view === 'week') {
-      const s = startOfWeek();
-      filter.dueAt = { $gte: s, $lt: new Date(s.getTime() + 7 * 86400000) };
-    }
-    if (from || to) {
-      filter.dueAt = { ...(filter.dueAt || {}) };
-      if (from) filter.dueAt.$gte = new Date(from);
-      if (to) filter.dueAt.$lte = new Date(to);
-    }
-    if (status) filter.status = status;
-    if (q) filter.title = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+    // Searching for a name finds that person's tasks too
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    const people = q ? await User.find({ family, name: { $regex: escapeRe(q), $options: 'i' } }, '_id').lean() : [];
+    const { filter, work } = taskFilter(req.query, {
+      familyId: family,
+      userId: req.user._id,
+      tz: tzOf(req),
+      peopleIds: people.map((p) => p._id),
+    });
 
     const sevenDaysAgo = new Date(Date.now() - 7 * 86400000);
     const [tasks, total, mine, high, week, statusCounts, completedRecently] = await Promise.all([
@@ -130,10 +126,11 @@ router.get(
       : new Date(a.dueAt) - new Date(b.dueAt)));
 
     await detector.labelTasks(tasks, family); // tasks without a kind of work get one
+    const shown = work ? tasks.filter((t) => t.work?.label === work) : tasks;
 
     const byStatus = Object.fromEntries(statusCounts.map((s) => [s._id, s.n]));
     res.json({
-      tasks: tasks.map((t) => serialize(t)),
+      tasks: shown.map((t) => serialize(t)),
       counts: {
         all: total,
         mine,

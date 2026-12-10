@@ -20,6 +20,7 @@ const { ah, validate } = require('../middleware/errors');
 const { familyMembers } = require('../services/family');
 const { buildAnalytics, mentalCounts } = require('../services/effort');
 const ai = require('../services/ai');
+const { forecastWorkload } = require('../services/workload');
 const { serialize: serializeTask } = require('./tasks');
 const { requirePremium, withPlan } = require('../middleware/premium');
 
@@ -290,6 +291,19 @@ router.get(
       balanceScore: null,
       checkIn: null,
     });
+  })
+);
+
+// ---- Next week's workload forecast (ML) -------------------------------------------------
+router.get(
+  '/forecast',
+  ah(async (req, res) => {
+    const now = new Date();
+    const [{ members, tasks, responsibilities }, events] = await Promise.all([
+      loadHousehold(req.familyId),
+      Event.find({ family: req.familyId, start: { $gte: now, $lt: new Date(now.getTime() + 7 * DAY) } }, 'start').lean(),
+    ]);
+    res.json(await forecastWorkload({ members, tasks, responsibilities, events, now }));
   })
 );
 

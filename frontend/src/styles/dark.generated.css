@@ -486,9 +486,6 @@ html[data-theme='dark'] .work-chip.unsure {
     border: 1px dashed #656565;
     color: var(--muted)
 }
-html[data-theme='dark'] .work-stack {
-    background: var(--line)
-}
 html[data-theme='dark'] .work-bar {
     color: var(--muted)
 }
@@ -520,23 +517,6 @@ html[data-theme='dark'] .ask-option {
 }
 html[data-theme='dark'] .ask-option:hover:not(:disabled) {
     border-color: var(--ink)
-}
-html[data-theme='dark'] .analyzer-summary {
-    background: var(--bg)
-}
-html[data-theme='dark'] .analyzer-row {
-    border: 1px solid var(--line)
-}
-html[data-theme='dark'] .analyzer-row.unsure {
-    border-color: #9b7d3b;
-    background: #322911
-}
-html[data-theme='dark'] .taught-remove {
-    color: var(--muted)
-}
-html[data-theme='dark'] .taught-remove:hover {
-    background: var(--bg);
-    color: var(--danger)
 }
 html[data-theme='dark'] .work-chip.guess {
     background-image: repeating-linear-gradient(135deg, rgba(29, 29, 29, 0.55) 0 4px, transparent 4px 8px)
@@ -1146,6 +1126,14 @@ html[data-theme='dark'] button.tasks-stat.active {
 html[data-theme='dark'] .tasks-filter {
     border: 0
 }
+html[data-theme='dark'] .tasks-dropdowns .hs-select-trigger {
+    background: #272727
+}
+html[data-theme='dark'] .tasks-clear {
+    border: 0;
+    background: transparent;
+    color: #dddddd
+}
 html[data-theme='dark'] .tasks-action {
     border: 0;
     background: transparent
@@ -1203,6 +1191,9 @@ html[data-theme='dark'] .task-stage-lock {
     background: #2e2e28;
     border: 1px dashed #555549;
     color: #b8b8b2
+}
+html[data-theme='dark'] .tasks-dropdowns .tasks-dropdown-on .hs-select-trigger {
+    background: #4c5a2d
 }
 /*  styles/calendar.css  */
 html[data-theme='dark'] .cal-navigation-buttons button {
@@ -1546,6 +1537,30 @@ html[data-theme='dark'] button.mental-stat {
 html[data-theme='dark'] .mental-muted a {
     color: inherit
 }
+html[data-theme='dark'] .mental-filter-panel {
+    background: #1d1d1d
+}
+html[data-theme='dark'] .mental-search {
+    background: #272727;
+    color: #a6a6a0
+}
+html[data-theme='dark'] .mental-search input {
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #dddddd
+}
+html[data-theme='dark'] .mental-dropdowns .hs-select-trigger {
+    background: #272727
+}
+html[data-theme='dark'] .mental-dropdowns .mental-dropdown-on .hs-select-trigger {
+    background: #342f50
+}
+html[data-theme='dark'] .mental-clear {
+    border: 0;
+    background: transparent;
+    color: #dddddd
+}
 /*  styles/family.css  */
 html[data-theme='dark'] .family-member-card {
     background: #1d1d1d;
@@ -1760,6 +1775,31 @@ html[data-theme='dark'] .analytics-members {
 }
 html[data-theme='dark'] .analytics-member {
     background: #1d1d1d
+}
+html[data-theme='dark'] .analytics-forecast-share {
+    color: #ababab
+}
+html[data-theme='dark'] .analytics-forecast-track {
+    background: #30302a
+}
+html[data-theme='dark'] .analytics-forecast-range {
+    background: #4c5a2d
+}
+html[data-theme='dark'] .analytics-forecast-dot {
+    border: 3px solid #2b2b2b;
+    background: #dbdbdb
+}
+html[data-theme='dark'] .analytics-forecast-plan {
+    background: #3d3761
+}
+html[data-theme='dark'] .analytics-forecast-key-range {
+    background: #4c5a2d
+}
+html[data-theme='dark'] .analytics-forecast-key-dot {
+    background: #dbdbdb
+}
+html[data-theme='dark'] .analytics-forecast-key-plan {
+    background: #3d3761
 }
 html[data-theme='dark'] .analytics-checkin {
     background: #3c3c32
