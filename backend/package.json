@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "seed": "node src/seed.js",
-    "test": "node --test test/*.test.js"
+    "sync:delegations": "node src/scripts/syncDelegations.js",
+    "test": "node --test test/"
   },
   "dependencies": {
     "@openai/agents": "^0.22.0",
@@ -20,6 +21,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.0",
     "morgan": "^1.10.0",
+    "nodemailer": "^6.10.1",
     "openai": "^7.69.0",
     "zod": "^4.6.7"
   },

@@ -10,32 +10,39 @@ import {
   LogOut,
   ScanSearch,
   Search,
+  ShoppingCart,
   Sparkles,
   SquareCheck,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
-import { get } from '../lib/api';
-import { firstName, relativeDay, ROLE_LABEL } from '../lib/format';
+import { get, post } from '../lib/api';
+import { firstName, relativeDay, ROLE_LABEL, timeAgo } from '../lib/format';
 import { Avatar, useOutside } from './ui';
+import { HomeIcon } from './Public';
+import { LangToggle, ThemeToggle } from './ThemeSwitch';
+import { locale, t, tServer } from '../lib/i18n';
+import '../styles/sidebar.css';
+import '../styles/dashboard.css';
 
 const NAV = [
-  { to: '/app', label: 'Dashboard', short: 'Home', icon: House, end: true },
-  { to: '/app/tasks', label: 'Tasks', short: 'Tasks', icon: SquareCheck },
-  { to: '/app/calendar', label: 'Calendar', short: 'Calendar', icon: CalendarDays },
-  { to: '/app/mental-load', label: 'Mental load', short: 'Mind', icon: Brain },
+  { to: '/app', label: 'Dashboard', icon: House, end: true },
+  { to: '/app/tasks', label: 'Tasks', icon: SquareCheck },
+  { to: '/app/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/app/shopping', label: 'Shopping', icon: ShoppingCart },
+  { to: '/app/mental-load', label: 'Mental load', icon: Brain },
   { to: '/app/analyzer', label: 'Task analyzer', icon: ScanSearch },
   { to: '/app/analytics', label: 'Analytics', icon: ChartNoAxesColumn },
-  { to: '/app/family', label: 'Family', short: 'Family', icon: Users },
+  { to: '/app/family', label: 'Family', icon: Users },
   { to: '/app/ai', label: 'AI Assistant', icon: Sparkles, premium: true },
   { to: '/app/billing', label: 'Plan & billing', icon: Gem },
 ];
 
-export function Logo({ size = 26 }) {
+export function Logo() {
   return (
-    <Link to="/" className="brand" aria-label="HomeSync home">
-      <House size={size} strokeWidth={1.6} />
-      <span>HomeSync</span>
+    <Link to="/app" className="dash-logo" aria-label={t('HomeSync home')}>
+      <HomeIcon size={25} />
+      HomeSync
     </Link>
   );
 }
@@ -44,45 +51,46 @@ function Sidebar() {
   const { user, family, logout } = useAuth();
   const isPremium = Boolean(family?.plan?.isPremium);
   return (
-    <aside className="sidebar" aria-label="Main navigation">
+    <aside className="dash-sidebar" aria-label={t('Main navigation')}>
       <Logo />
-      <Link to="/app/family" className="family-switcher">
-        <div className="name">{family?.name || 'Your family'}</div>
-        <div className="sub">Shared space ⌄</div>
+
+      <Link to="/app/family" className="dash-family">
+        <strong>{family?.name || t('Your family')}</strong>
+        <span>{t('Shared space')}</span>
       </Link>
-      <nav className="nav">
+
+      <nav className="dash-menu">
         {NAV.map(({ to, label, icon: Icon, end, premium }) => (
-          <NavLink key={to} to={to} end={end}>
-            <Icon size={21} strokeWidth={1.6} />
-            {label}
-            {premium && !isPremium && <Gem size={14} className="nav-tag" aria-label="Premium" />}
+          <NavLink key={to} to={to} end={end} className={({ isActive }) => `dash-nav-link ${isActive ? 'active' : ''}`}>
+            <span className="dash-nav-icon"><Icon size={20} strokeWidth={1.6} /></span>
+            {t(label)}
+            {premium && !isPremium && <Gem size={13} className="dash-nav-tag" aria-label={t('Premium')} />}
           </NavLink>
         ))}
       </nav>
+
       {isPremium ? (
-        <div className="side-note" style={{ marginTop: 'auto' }}>
-          <div className="big">
-            Less on your mind.
-            <br />
-            More on your side.
-          </div>
-          <div className="small">{`Premium until ${new Date(family.plan.premiumUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}</div>
+        <div className="dash-side-note">
+          <strong>{t('Premium until {date}', { date: new Date(family.plan.premiumUntil).toLocaleDateString(locale() === 'en-US' ? 'en-GB' : locale(), { day: 'numeric', month: 'short' }) })}</strong>
         </div>
       ) : (
-        <Link to="/app/billing" className="side-note side-upgrade" style={{ marginTop: 'auto' }}>
-          <div className="big">See the whole picture.</div>
-          <div className="small" style={{ marginTop: 10 }}>Advanced analytics, AI recommendations and report exports.</div>
-          <span className="btn btn-dark btn-sm" style={{ marginTop: 14 }}><Gem size={13} /> Go Premium</span>
+        <Link to="/app/billing" className="dash-side-note dash-side-upgrade">
+          <strong>{t('See the whole picture.')}</strong>
+          <span>{t('Advanced analytics, AI recommendations and report exports.')}</span>
+          <span className="dash-side-button"><Gem size={13} /> {t('Go Premium')}</span>
         </Link>
       )}
-      <div className="side-user">
-        <Avatar name={user?.name} color={user?.avatarColor} size={40} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="name">{user?.name}</div>
-          <div className="role">{ROLE_LABEL[user?.familyRole]}</div>
-        </div>
-        <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={logout} title="Log out" aria-label="Log out">
-          <LogOut size={16} />
+
+      <div className="dash-side-user">
+        <Link to="/app/profile" className="dash-side-user-link" title={t('Your profile')}>
+          <Avatar name={user?.name} color={user?.avatarColor} src={user?.avatarUrl} size={40} />
+          <div className="dash-side-user-text">
+            <strong>{user?.name}</strong>
+            <span>{ROLE_LABEL[user?.familyRole]}</span>
+          </div>
+        </Link>
+        <button type="button" className="dash-icon-button" onClick={logout} title={t('Log out')} aria-label={t('Log out')}>
+          <LogOut size={17} />
         </button>
       </div>
     </aside>
@@ -102,13 +110,13 @@ function SearchBox() {
       return undefined;
     }
     const ctrl = new AbortController();
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       get(`/search?q=${encodeURIComponent(q.trim())}`, { signal: ctrl.signal })
         .then((r) => setResults(r.results))
         .catch(() => {});
     }, 200);
     return () => {
-      clearTimeout(t);
+      clearTimeout(timer);
       ctrl.abort();
     };
   }, [q]);
@@ -122,8 +130,8 @@ function SearchBox() {
     })[r.type];
 
   return (
-    <div className="search" ref={ref}>
-      <Search size={18} strokeWidth={1.6} />
+    <div className="dash-search" ref={ref}>
+      <Search size={18} strokeWidth={2} />
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -133,16 +141,16 @@ function SearchBox() {
             setQ('');
           }
         }}
-        placeholder="Search your home"
-        aria-label="Search your home"
+        placeholder={t('Search your home')}
+        aria-label={t('Search your home')}
       />
       {results && (
         <div className="search-results">
-          {results.length === 0 && <div className="empty">Nothing found for “{q}”</div>}
+          {results.length === 0 && <div className="empty">{t('Nothing found for “{q}”', { q })}</div>}
           {results.map((r) => (
             <Link key={`${r.type}-${r.id}`} to={hrefFor(r)} onClick={() => setQ('')}>
               <span className="semibold">{r.title}</span>
-              <span className="muted small" style={{ textTransform: 'capitalize' }}>{r.meta}</span>
+              <span className="muted small" style={{ textTransform: 'capitalize' }}>{t(r.meta)}</span>
             </Link>
           ))}
         </div>
@@ -151,9 +159,14 @@ function SearchBox() {
   );
 }
 
+/** A notification's identity. It includes the time, so a moved or repeating task shows up as new again. */
+const noteKey = (n) => `${n.type}:${n.id}:${new Date(n.when).getTime()}`;
+
 function Notifications() {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState(null);
+  const [read, setRead] = useState(() => new Set());
   const close = useCallback(() => setOpen(false), []);
   const ref = useOutside(close);
 
@@ -163,35 +176,77 @@ function Notifications() {
     Promise.all([
       get('/tasks?view=mine'),
       get(`/events?from=${now.toISOString()}&to=${soon.toISOString()}`),
+      get('/auth/me/notifications/read').catch(() => ({ keys: [] })),
+      get('/notifications').catch(() => ({ items: [] })), // comments, thanks, weekly summary
     ])
-      .then(([t, e]) => {
-        const tasks = t.tasks
+      .then(([tk, e, r, social]) => {
+        const tasks = tk.tasks
           .filter((x) => x.status !== 'done' && new Date(x.dueAt) < soon)
-          .map((x) => ({ id: x.id, title: x.title, when: x.dueAt, href: `/app/tasks/${x.id}`, kind: new Date(x.dueAt) < now ? 'Overdue chore' : 'Your chore' }));
-        const events = e.events.map((x) => ({ id: x.id, title: x.title, when: x.start, href: '/app/calendar', kind: 'Event' }));
-        setItems([...tasks, ...events].sort((a, b) => new Date(a.when) - new Date(b.when)).slice(0, 6));
+          .map((x) => ({
+            type: 'task', id: x.id, title: x.title, when: x.dueAt, href: `/app/tasks/${x.id}`,
+            kind: t(new Date(x.dueAt) < now ? 'Overdue chore' : x.assignee ? 'Your chore' : 'For everyone'),
+            overdue: new Date(x.dueAt) < now,
+          }));
+        const events = e.events.map((x) => ({ type: 'event', id: x.id, title: x.title, when: x.start, href: '/app/calendar', kind: t('Event') }));
+        // news from the family first (newest on top), then what's coming up (soonest on top)
+        const updates = social.items.map((x) => ({ ...x, kind: tServer(x.kind), title: tServer(x.title), update: true }));
+        setItems([...updates, ...[...tasks, ...events].sort((a, b) => new Date(a.when) - new Date(b.when))]);
+        setRead((prev) => new Set([...prev, ...r.keys])); // merge: a click may have marked some while this loaded
       })
       .catch(() => setItems([]));
   }, [open]);
 
+  const unread = (items || []).filter((n) => !read.has(noteKey(n)));
+
+  async function markRead(list) {
+    const keys = list.map(noteKey).filter((k) => !read.has(k));
+    if (!keys.length) return;
+    setRead((r) => new Set([...r, ...keys])); // show it straight away
+    try {
+      for (let i = 0; i < keys.length; i += 100) await post('/auth/me/notifications/read', { keys: keys.slice(i, i + 100) });
+    } catch {
+      // not saved: it will simply show as unread again next time
+    }
+  }
+
+  function openItem(n) {
+    markRead([n]);
+    close();
+    navigate(n.href);
+  }
+
+  const count = unread.length;
   return (
     <div style={{ position: 'relative' }} ref={ref}>
-      <button className="icon-btn" onClick={() => setOpen((o) => !o)} aria-label="Notifications" aria-expanded={open}>
-        <Bell size={22} strokeWidth={1.6} />
-        {items?.length > 0 && <span className="dot" />}
+      <button type="button" className="dash-icon-button notif-button" onClick={() => setOpen((o) => !o)}
+        aria-label={count ? t('Notifications, {n} unread', { n: count }) : t('Notifications')} aria-expanded={open}>
+        <Bell size={23} strokeWidth={1.7} />
+        {count > 0 && <span className="notif-badge">{count > 9 ? '9+' : count}</span>}
       </button>
       {open && (
-        <div className="popover">
-          <div className="h4">Coming up</div>
-          {!items?.length && <div className="muted small">Nothing in the next two days. Enjoy the calm.</div>}
-          {items?.map((n) => (
-            <Link key={n.kind + n.id} to={n.href} onClick={close} className="stack-sm" style={{ gap: 2 }}>
-              <span className="semibold">{n.title}</span>
-              <span className="muted tiny">
-                {n.kind} · {relativeDay(n.when)}
-              </span>
-            </Link>
-          ))}
+        <div className="popover notif-popover">
+          <div className="notif-header">
+            <div className="h4">{t('Notifications')}{count > 0 && <span className="notif-count">{t('{n} new', { n: count })}</span>}</div>
+            {count > 0 && (
+              <button type="button" className="notif-read-all" onClick={() => markRead(items)}>{t('Mark all as read')}</button>
+            )}
+          </div>
+          {!items?.length && <div className="muted small">{t('Nothing in the next two days. Enjoy the calm.')}</div>}
+          <div className="notif-list">
+            {items?.map((n) => {
+              const isRead = read.has(noteKey(n));
+              return (
+                <button key={n.type + n.id} type="button" onClick={() => openItem(n)}
+                  className={`notif-item ${isRead ? 'notif-read' : 'notif-unread'}`}>
+                  {!isRead && <span className="notif-dot" aria-label={t('Unread')} />}
+                  <span className="notif-text">
+                    <span className="semibold">{n.title}</span>
+                    <span className={`tiny ${n.overdue ? 'notif-overdue' : 'muted'}`}>{n.kind} · {n.update ? timeAgo(n.when) : relativeDay(n.when)}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
@@ -201,25 +256,29 @@ function Notifications() {
 /** Breadcrumb + search + bell + avatar. Rendered by each page. */
 export function Topbar({ crumb }) {
   const { user, family } = useAuth();
-  const familyWord = (family?.name || 'Family').replace(/^the\s+/i, '').replace(/\s+family$/i, '');
+  const familyWord = (family?.name || 'Family').replace(/^(the|семья)\s+/i, '').replace(/\s+(family|семья)$/i, '');
   return (
-    <header className="topbar">
-      <div className="crumbs">{`${familyWord} family  /  ${crumb}`}</div>
-      <SearchBox />
-      <Notifications />
-      <Link to="/app/family" aria-label="Your profile">
-        <Avatar name={user?.name} color={user?.avatarColor} size={42} />
-      </Link>
+    <header className="dash-topbar">
+      <span className="dash-breadcrumb">{`${t('{family} family', { family: familyWord })} / ${t(crumb)}`.toUpperCase()}</span>
+      <div className="dash-top-actions">
+        <SearchBox />
+        <LangToggle />
+        <ThemeToggle />
+        <Notifications />
+        <Link to="/app/profile" className="dash-avatar-link" aria-label={t('Your profile')} title={t('Your profile')}>
+          <Avatar name={user?.name} color={user?.avatarColor} src={user?.avatarUrl} size={42} />
+        </Link>
+      </div>
     </header>
   );
 }
 
 export function PageHead({ title, sub, action }) {
   return (
-    <div className="page-head">
+    <div className="dash-heading">
       <div>
-        <h1 className="h1">{title}</h1>
-        {sub && <p className="sub">{sub}</p>}
+        <h1>{t(title)}</h1>
+        {sub && <p>{t(sub)}</p>}
       </div>
       {action}
     </div>
@@ -227,29 +286,12 @@ export function PageHead({ title, sub, action }) {
 }
 
 export function AppLayout() {
-  const { user } = useAuth();
-  const mobileNav = NAV.filter((n) => n.short);
   return (
-    <div className="shell">
+    <div className="dash-layout">
       <Sidebar />
-      <div className="mobile-top">
-        <Logo size={24} />
-        <Link to="/app/ai" aria-label="AI Assistant" className="row" style={{ gap: 8 }}>
-          <Sparkles size={20} strokeWidth={1.6} />
-          <Avatar name={user?.name} color={user?.avatarColor} size={36} />
-        </Link>
-      </div>
-      <main className="main">
+      <main className="dash-main">
         <Outlet />
       </main>
-      <nav className="bottom-nav" aria-label="Main navigation">
-        {mobileNav.map(({ to, short, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end}>
-            <Icon size={21} strokeWidth={1.6} />
-            {short}
-          </NavLink>
-        ))}
-      </nav>
     </div>
   );
 }

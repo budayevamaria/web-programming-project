@@ -1,44 +1,41 @@
 import { Link } from 'react-router-dom';
 import { longDate, reminderLabel, time } from '../lib/format';
+import { t } from '../lib/i18n';
+import '../styles/tasks.css';
 
 /** Right-hand card on task screens: "Everyone knows their part." */
-export default function OwnerCard({ title = 'Everyone knows their part.', tone = 'tone-mist', owner, due, reminderMinutes, related = [] }) {
+export default function OwnerCard({ title = 'Everyone knows their part.', owner, due, reminderMinutes, related = [] }) {
   return (
-    <aside className={`card ${tone} stack`} style={{ boxShadow: 'none', gap: 14 }}>
-      <h2 className="h2">{title}</h2>
-      <div className="stack-sm">
-        <span className="eyebrow" style={{ fontSize: 10 }}>Owner</span>
-        <span className="h4" style={{ fontSize: 17 }}>{owner || 'Not assigned yet'}</span>
-        <span className="small muted">The person doing this chore.</span>
+    <aside className="task-preview">
+      <h2>{t(title)}</h2>
+
+      <div className="task-preview-item">
+        <span>{t('OWNER')}</span>
+        <strong>{owner || t('Not assigned yet')}</strong>
+        <p>{t('The person doing this chore.')}</p>
       </div>
-      <div className="stack-sm">
-        <span className="eyebrow" style={{ fontSize: 10 }}>Due</span>
-        <span style={{ fontSize: 16, lineHeight: 1.4 }}>
-          {due ? (
-            <>
-              {longDate(due).replace(/^(\w+), /, (m, d) => `${d.slice(0, 3)}, `)}
-              <br />
-              {time(due)}
-            </>
-          ) : (
-            'Pick a deadline'
-          )}
-        </span>
+
+      <div className="task-preview-item">
+        <span>{t('DUE')}</span>
+        <strong>{due ? `${longDate(due).replace(/^([^\s,]+), /, (m, d) => `${d.slice(0, 3)}, `)} · ${time(due)}` : t('Not selected')}</strong>
       </div>
-      <div className="stack-sm">
-        <span className="eyebrow" style={{ fontSize: 10 }}>Reminder</span>
-        <span className="semibold small">{reminderLabel(reminderMinutes)}</span>
+
+      <div className="task-preview-item">
+        <span>{t('REMINDER')}</span>
+        <strong>{reminderLabel(reminderMinutes)}</strong>
       </div>
-      <div className="stack-sm">
-        <span className="h4">The thinking behind the doing</span>
-        <span className="small muted" style={{ lineHeight: 1.5 }}>
+
+      <div className="task-preview-mental">
+        <h3>{t('The thinking behind the doing')}</h3>
+        <p>
           {related.length
-            ? related.map((r) => `${r.title} is a separate mental-load responsibility owned by ${r.owner?.name.split(' ')[0]}.`).join(' ') +
-              ' Chores and planning don’t have to have the same owner.'
-            : 'Planning, buying supplies and remembering when it’s due can be a separate mental-load responsibility. Chores and planning don’t have to have the same owner.'}
-        </span>
+            ? related.map((r) => t('{title} is a separate mental-load responsibility owned by {name}.', { title: r.title, name: r.owner?.name.split(' ')[0] })).join(' ') +
+              ' ' + t('Chores and planning don’t have to have the same owner.')
+            : t('Planning, buying supplies and remembering when it’s due can be a separate mental-load responsibility. Chores and planning don’t have to have the same owner.')}
+        </p>
       </div>
-      <Link to="/app/mental-load" className="btn btn-white btn-block">View mental load →</Link>
+
+      <Link to="/app/mental-load" className="dash-button dash-button-white">{t('View mental load →')}</Link>
     </aside>
   );
 }

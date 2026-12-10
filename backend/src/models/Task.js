@@ -26,8 +26,10 @@ const taskSchema = new mongoose.Schema(
     family: { type: ObjectId, ref: 'Family', required: true, index: true },
     title: { type: String, required: true, trim: true, maxlength: 120 },
     description: { type: String, trim: true, maxlength: 1000, default: '' },
-    assignee: { type: ObjectId, ref: 'User', required: true },
-    createdBy: { type: ObjectId, ref: 'User' },
+    // null = the whole family ("Everyone")
+    assignee: { type: ObjectId, ref: 'User', default: null },
+    // who created the task: set once, never changes (the assignee can)
+    createdBy: { type: ObjectId, ref: 'User', immutable: true },
     dueAt: { type: Date, required: true },
     durationMinutes: { type: Number, min: 5, max: 720, default: 60 },
     priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
@@ -39,6 +41,11 @@ const taskSchema = new mongoose.Schema(
     completedAt: { type: Date, default: null },
     completedBy: { type: ObjectId, ref: 'User', default: null },
     work: { type: workSchema, default: null },
+    // "Thank you" from family members for a finished chore (one per person)
+    thanks: {
+      type: [{ _id: false, from: { type: ObjectId, ref: 'User', required: true }, at: { type: Date, default: Date.now } }],
+      default: [],
+    },
   },
   { timestamps: true }
 );

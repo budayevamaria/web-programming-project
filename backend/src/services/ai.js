@@ -53,7 +53,7 @@ function householdContext({ family, analytics, tasks, responsibilities, viewer }
   if (activeTasks.length) {
     lines.push('Active chores:');
     for (const t of activeTasks) {
-      lines.push(`- ${t.title} → ${nameOf.get(String(t.assignee)) || 'unassigned'} (${t.priority} priority)`);
+      lines.push(`- ${t.title} → ${nameOf.get(String(t.assignee)) || 'everyone'} (${t.priority} priority)`);
     }
   }
   const activeResp = responsibilities.filter((r) => r.status !== 'done').slice(0, 25);
@@ -189,6 +189,7 @@ async function chat(messages, data, opts = {}) {
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'system', content: `Household data:\n${householdContext(data)}` },
+          ...(data.lang === 'ru' ? [{ role: 'system', content: 'Reply in Russian.' }] : []),
           ...messages.slice(-12).map((m) => ({ role: m.role, content: m.content })),
         ],
       });
@@ -214,7 +215,7 @@ async function recommendations(data) {
             role: 'user',
             content: `Household data:\n${householdContext(data)}\n\nSuggest exactly 3 small, concrete changes that would make the load fairer:
 one about mental load, one about physical chores, one shared routine. Respond as JSON:
-{"recommendations":[{"type":"mental"|"physical"|"routine","title":"short imperative, max 8 words","body":"1-2 sentences","why":"1 sentence citing the data"}]}`,
+{"recommendations":[{"type":"mental"|"physical"|"routine","title":"short imperative, max 8 words","body":"1-2 sentences","why":"1 sentence citing the data"}]}${data.lang === 'ru' ? '\nWrite title, body and why in Russian.' : ''}`,
           },
         ],
       });

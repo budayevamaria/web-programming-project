@@ -3,7 +3,8 @@ import { useAuth } from './lib/auth';
 import { AppLayout } from './components/Layout';
 import { Loader } from './components/ui';
 import Landing from './pages/Landing';
-import { Login, Register, CreateFamily, JoinFamily } from './pages/Auth';
+import { Login, Register, CreateFamily, JoinFamily, ForgotPassword, ResetPassword, StarterChores } from './pages/Auth';
+import Shopping from './pages/Shopping';
 import Dashboard from './pages/Dashboard';
 import Tasks from './pages/Tasks';
 import TaskForm from './pages/TaskForm';
@@ -16,6 +17,7 @@ import MentalLoad from './pages/MentalLoad';
 import ResponsibilityForm from './pages/ResponsibilityForm';
 import TaskAnalyzer from './pages/TaskAnalyzer';
 import Analytics from './pages/Analytics';
+import Profile from './pages/Profile';
 import { AiAssistant, TaskAnalysis, Workload, Recommendations } from './pages/Ai';
 import Billing, { BillingResult } from './pages/Billing';
 import { PremiumGate } from './components/Premium';
@@ -55,6 +57,10 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
+      <Route path="/forgot-password" element={<PublicOnly><ForgotPassword /></PublicOnly>} />
+      {/* not PublicOnly: the link from the email must work even on a device that is signed in */}
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/welcome" element={<RequireAuth><StarterChores /></RequireAuth>} />
       <Route path="/onboarding" element={<RequireAuth needsFamily={false}><CreateFamily /></RequireAuth>} />
       <Route path="/join" element={<RequireAuth needsFamily={false}><JoinFamily /></RequireAuth>} />
       <Route path="/join/:code" element={<RequireAuth needsFamily={false}><JoinFamily /></RequireAuth>} />
@@ -80,6 +86,8 @@ export default function App() {
         <Route path="ai/analysis" element={gated('analysis', <TaskAnalysis />)} />
         <Route path="ai/workload" element={gated('workload', <Workload />)} />
         <Route path="ai/recommendations" element={gated('recommendations', <Recommendations />)} />
+        <Route path="shopping" element={<Shopping />} />
+        <Route path="profile" element={<Profile />} />
         <Route path="billing" element={<Billing />} />
         <Route path="billing/result" element={<BillingResult />} />
       </Route>

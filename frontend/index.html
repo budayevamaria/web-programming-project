@@ -6,6 +6,21 @@
     <meta name="theme-color" content="#f8f8f8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>HomeSync · One home. One team.</title>
+    <script>
+      // Dark or light before anything else loads, so the page never flashes the wrong colours
+      (function () {
+        try {
+          var t = localStorage.getItem('homesync.theme') || 'light';
+          if (t === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          if (t !== 'dark') t = 'light';
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.colorScheme = t;
+          // and the interface language, for screen readers and spell-check
+          var l = localStorage.getItem('homesync.lang');
+          if (l === 'ru' || l === 'en') document.documentElement.lang = l;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

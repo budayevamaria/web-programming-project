@@ -5,10 +5,11 @@ const User = require('../models/User');
 const Task = require('../models/Task');
 const Responsibility = require('../models/Responsibility');
 const Invitation = require('../models/Invitation');
+const Event = require('../models/Event');
 const Activity = require('../models/Activity');
 const { requireAuth, requireFamily, requireAdmin } = require('../middleware/auth');
 const { ah, validate, HttpError } = require('../middleware/errors');
-const { familyMembers } = require('../services/family');
+const { familyMembers, freeAvatarColor } = require('../services/family');
 const { planView } = require('../services/billing');
 
 const router = express.Router();
@@ -94,7 +95,7 @@ router.post(
   })
 );
 
-// Preview a family before joining ("The Miller family · Invited by Anna · 3 members")
+// Preview a family before joining ("The Miller family · Invited by Maria · 3 members")
 router.get(
   '/lookup/:code',
   ah(async (req, res) => {
@@ -124,6 +125,9 @@ router.post(
     const invite = await Invitation.findOne({ family: family._id, email: req.user.email, status: 'pending' });
     req.user.family = family._id;
     req.user.familyRole = invite ? invite.role : 'member';
+    // Keep your colour if it's free in this family, otherwise take one that is
+    const color = await freeAvatarColor(family._id, req.user._id, req.user.avatarColor);
+    if (color) req.user.avatarColor = color;
     await req.user.save();
     if (invite) {
       invite.status = 'accepted';
@@ -213,17 +217,67 @@ router.patch(
   '/members/:id',
   requireFamily,
   requireAdmin,
-  validate(z.object({ familyRole: z.enum(['admin', 'member']) })),
+  validate(
+    z
+      .object({
+        familyRole: z.enum(['admin', 'member']).optional(), // what they may do in HomeSync
+        householdRole: z.string().trim().max(30, 'Keep the role under 30 characters').optional(), // who they are at home
+      })
+      .refine((b) => b.familyRole || b.householdRole !== undefined, { message: 'Nothing to change' })
+  ),
   ah(async (req, res) => {
     const member = await User.findOne({ _id: req.params.id, family: req.familyId });
     if (!member) throw new HttpError(404, 'Member not found');
-    if (String(member._id) === String(req.user._id) && req.body.familyRole !== 'admin') {
+    const { familyRole, householdRole } = req.body;
+    if (familyRole && familyRole !== 'admin' && member.familyRole === 'admin') {
       const admins = await User.countDocuments({ family: req.familyId, familyRole: 'admin' });
       if (admins < 2) throw new HttpError(400, 'Your family needs at least one admin');
     }
-    member.familyRole = req.body.familyRole;
+    if (familyRole) member.familyRole = familyRole;
+    if (householdRole !== undefined) member.householdRole = householdRole;
     await member.save();
     res.json({ member: member.toPublic() });
+  })
+);
+
+// Remove someone from the family (admins only). Their account stays; they can join or create another family.
+router.delete(
+  '/members/:id',
+  requireFamily,
+  requireAdmin,
+  ah(async (req, res) => {
+    if (!/^[0-9a-fA-F]{24}$/.test(req.params.id)) throw new HttpError(404, 'Member not found');
+    const family = await Family.findById(req.familyId);
+    const member = await User.findOne({ _id: req.params.id, family: req.familyId });
+    if (!member) throw new HttpError(404, 'Member not found');
+    if (String(member._id) === String(req.user._id)) throw new HttpError(400, 'You can’t remove yourself');
+    if (String(member._id) === String(family.owner)) {
+      throw new HttpError(400, 'The person who created the family can’t be removed');
+    }
+
+    const [tasks, resps] = await Promise.all([
+      // Their open chores still need doing: they become tasks for everyone
+      Task.updateMany({ family: req.familyId, assignee: member._id, status: { $ne: 'done' } }, { assignee: null }),
+      // Their mental load doesn't vanish either: the admin who removed them takes it over
+      Responsibility.updateMany(
+        { family: req.familyId, owner: member._id, status: 'active', source: 'person' },
+        { owner: req.user._id }
+      ),
+      // "Follow up with X" notes they made for others have no one to chase them now
+      Responsibility.deleteMany({ family: req.familyId, owner: member._id, status: 'active', source: 'delegation' }),
+      Event.updateMany({ family: req.familyId }, { $pull: { participants: member._id } }),
+      Family.updateOne({ _id: req.familyId }, { $pull: { members: member._id } }),
+    ]);
+    member.family = null;
+    member.familyRole = 'member';
+    member.householdRole = '';
+    await member.save();
+    Activity.log(req.familyId, req.user._id, 'removed', 'Family', `${member.name} from the family`);
+
+    res.json({
+      family: await familyPayload(await Family.findById(req.familyId), req.user._id),
+      moved: { tasks: tasks.modifiedCount, responsibilities: resps.modifiedCount },
+    });
   })
 );
 

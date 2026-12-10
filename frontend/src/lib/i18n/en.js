@@ -1,0 +1,22 @@
+/** English plural forms. Plain texts need no entry: the key is the English text. */
+export default {
+  '{n} active chores': { one: '{n} active chore', other: '{n} active chores' },
+  '{n} chores': { one: '{n} chore', other: '{n} chores' },
+  '{n} tasks': { one: '{n} task', other: '{n} tasks' },
+  '{n} events': { one: '{n} event', other: '{n} events' },
+  '{n} members': { one: '{n} member', other: '{n} members' },
+  '{n} items': { one: '{n} item', other: '{n} items' },
+  '{n} comments': { one: '{n} comment', other: '{n} comments' },
+  '{n} responsibilities': { one: '{n} responsibility', other: '{n} responsibilities' },
+  '{n} minutes ago': { one: '{n} minute ago', other: '{n} minutes ago' },
+  '{n} hours ago': { one: '{n} hour ago', other: '{n} hours ago' },
+  '{n} days ago': { one: '{n} day ago', other: '{n} days ago' },
+  'Birthday in {n} days · turns {age}': { one: 'Birthday in {n} day · turns {age}', other: 'Birthday in {n} days · turns {age}' },
+  '{n}-day streak': { one: '{n}-day streak', other: '{n}-day streak' },
+  '{n} days': { one: '{n} day', other: '{n} days' },
+  '{n} minutes': { one: '{n} minute', other: '{n} minutes' },
+  '{n} hours': { one: '{n} hour', other: '{n} hours' },
+  '{n} new': { one: '{n} new', other: '{n} new' },
+  '{n} done': { one: '{n} done', other: '{n} done' },
+  '{n} thanks': { one: '{n} thanks', other: '{n} thanks' },
+};

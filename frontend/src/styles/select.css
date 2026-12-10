@@ -1,0 +1,250 @@
+/* Drop-downs in the site's style (components/Select.jsx) */
+
+.hs-select {
+  position: relative;
+  width: 100%;
+}
+
+.hs-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px 12px 16px;
+  background: #f5f5f5;
+  color: #262626;
+  border: 1px solid #e3e3e3;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.hs-select-trigger:hover:not(:disabled) {
+  border-color: #c9c9c0;
+}
+
+.hs-select-trigger:focus-visible,
+.hs-select-trigger[aria-expanded='true'] {
+  outline: 2px solid #c6d99b;
+  outline-offset: 1px;
+  border-color: #8c9e63;
+  background: #ffffff;
+}
+
+.hs-select-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.hs-select-empty .hs-select-value {
+  color: #8a8a83;
+}
+
+.hs-select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-select-chevron {
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: transform 0.15s;
+}
+
+.hs-select-trigger[aria-expanded='true'] .hs-select-chevron {
+  transform: rotate(180deg);
+}
+
+.hs-select-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hs-select-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(38, 38, 38, 0.12);
+}
+
+/* Smaller, for the quick-event pop-up */
+.hs-select-sm .hs-select-trigger {
+  min-height: 44px;
+  padding: 9px 12px 9px 14px;
+  border-radius: 12px;
+}
+
+/* White rounded pill (analytics period) */
+.hs-select-round {
+  width: auto;
+  min-width: 240px;
+}
+
+.hs-select-round .hs-select-trigger {
+  min-height: 0;
+  padding: 13px 18px 13px 22px;
+  background: #ffffff;
+  border-color: transparent;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Small pill inside a table row (task status) */
+.hs-select-pill {
+  width: auto;
+  justify-self: start;
+}
+
+.hs-select-pill .hs-select-trigger {
+  min-height: 0;
+  gap: 8px;
+  padding: 7px 12px 7px 10px;
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(38, 38, 38, 0.12);
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hs-select-pill .hs-select-trigger:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(38, 38, 38, 0.25);
+}
+
+.hs-select-pill .hs-select-trigger:focus-visible,
+.hs-select-pill .hs-select-trigger[aria-expanded='true'] {
+  outline: none;
+  background: #ffffff;
+  border-color: #262626;
+  box-shadow: 0 0 0 3px rgba(38, 38, 38, 0.08);
+}
+
+.hs-select-pill.status-done .hs-select-trigger {
+  color: #4a6322;
+}
+
+/* The open list */
+.hs-select-menu {
+  position: fixed;
+  z-index: 10000; /* above every pop-up and overlay */
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(38, 38, 38, 0.16), 0 0 0 1px rgba(38, 38, 38, 0.06);
+  outline: none;
+  animation: hs-select-in 0.12s ease-out;
+}
+
+@keyframes hs-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.hs-select-menu li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #262626;
+  cursor: pointer;
+}
+
+.hs-select-menu li.active {
+  background: #f1f3e6;
+}
+
+.hs-select-menu li.selected {
+  font-weight: 600;
+}
+
+.hs-select-menu li.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hs-select-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hs-select-text small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #777770;
+}
+
+.hs-select-check {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 8px;
+  box-sizing: content-box;
+}
+
+@media (max-width: 720px) {
+  .analytics-period-select {
+    width: 100%;
+  }
+}
+
+/* Time lists: the times in a tidy column, the length of an event beside them */
+.hs-time .hs-select-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-time-menu li .hs-select-text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hs-time-menu li .hs-select-text small {
+  white-space: nowrap;
+}
+
+.hs-time-menu li {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Time next to a date in a narrow row: the clock already says "pick a time", so no arrow */
+.task-deadline-row .hs-time .hs-select-trigger,
+.mental-field-row .hs-time .hs-select-trigger {
+  gap: 8px;
+  padding-left: 14px;
+  padding-right: 12px;
+}
+
+.task-deadline-row .hs-time .hs-select-chevron {
+  display: none;
+}
+
+/* Someone else's task: its stage is shown but locked */
+.hs-select-pill.status-locked .hs-select-trigger {
+  cursor: not-allowed;
+}
+
+.hs-select-pill.status-locked .status-lock {
+  margin-left: 2px;
+  color: #77776f;
+  flex-shrink: 0;
+}

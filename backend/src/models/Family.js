@@ -26,6 +26,11 @@ const familySchema = new mongoose.Schema(
     members: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     // HomeSync Premium is active while this date is in the future (set by Halyk ePay payments)
     premiumUntil: { type: Date, default: null },
+    // Money set aside for groceries; bought items with a price are taken off it
+    shoppingBudget: {
+      amount: { type: Number, min: 0, max: 1000000000, default: null },
+      period: { type: String, enum: ['week', 'month'], default: 'month' },
+    },
   },
   { timestamps: true }
 );

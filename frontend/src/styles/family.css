@@ -1,0 +1,650 @@
+
+/* FAMILY PAGE */
+
+.family-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.family-toolbar .dash-button {
+  min-width: 185px;
+}
+
+/* MEMBER GRID */
+
+.family-member-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.family-member-grid:empty {
+  display: none;
+}
+
+.family-member-card {
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 24px;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.015);
+}
+
+.family-member-card h2 {
+  font-size: 23px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.family-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 23px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.family-role {
+  color: #777770;
+  font-size: 12px;
+}
+
+.family-color-lavender {
+  background: #dfe1ed;
+}
+
+.family-color-green {
+  background: #c6d99b;
+}
+
+.family-color-purple {
+  background: #b8b1da;
+}
+
+.family-color-beige {
+  background: #e9e9df;
+}
+
+/* WORKLOAD CARD */
+
+.family-work-card {
+  padding: 17px;
+  border-radius: 24px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.family-work-card strong {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.family-work-card span {
+  font-size: 12px;
+}
+
+.family-small-label {
+  color: #696969;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.family-ownership {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.family-member-card .dash-button {
+  margin-top: auto;
+  white-space: normal;
+}
+
+/* EMPTY STATE */
+
+.family-empty {
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 55px 25px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.family-empty svg {
+  color: #8c9e63;
+}
+
+.family-empty p {
+  max-width: 420px;
+  color: #777770;
+  font-size: 14px;
+}
+
+/* BOTTOM PANELS */
+
+.family-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.family-info-panel,
+.family-balance-panel {
+  padding: 26px;
+  border-radius: 26px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.family-info-panel {
+  background: #ffffff;
+}
+
+.family-balance-panel {
+  background: #e9e9df;
+}
+
+.family-info-panel strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.family-info-panel p {
+  color: #696969;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.family-balance-panel p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* INVITATION PAGE */
+
+.family-invite-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.family-form {
+  padding: 28px;
+  background: #ffffff;
+  border-radius: 26px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  color-scheme: light;
+}
+
+.family-form h2,
+.family-share-panel h2 {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.family-muted {
+  color: #777770;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.family-small-text {
+  font-size: 12px;
+}
+
+/* FIELDS */
+
+.family-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.family-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #262626;
+  margin: 0;
+}
+
+.family-field input,
+.family-field textarea,
+.family-field select {
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+
+  background: #f5f5f5;
+  color: #262626;
+
+  border: 1px solid #e3e3e3;
+  border-radius: 14px;
+
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.family-field textarea {
+  resize: vertical;
+  min-height: 65px;
+}
+
+.family-field input:focus,
+.family-field textarea:focus,
+.family-field select:focus {
+  outline: 2px solid #b8b1da;
+  outline-offset: 1px;
+}
+
+/* SHARE PANEL */
+
+.family-share-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  background: #dfe1ed;
+  border-radius: 26px;
+  padding: 26px;
+}
+
+.family-share-panel p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.family-copy-field {
+  position: relative;
+}
+
+.family-copy-field input {
+  padding-right: 48px;
+}
+
+.family-copy-button {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+  padding: 0;
+
+  background: transparent;
+  color: #262626;
+  border-radius: 8px;
+}
+
+.family-copy-button:hover {
+  background: #dfe1ed;
+}
+
+.family-code {
+  letter-spacing: 4px;
+  font-weight: 500;
+}
+
+/* LOCAL DEVELOPMENT FORM */
+
+.family-local-form {
+  max-width: 650px;
+}
+
+/* PENDING INVITATIONS */
+
+.family-invitation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 16px;
+  background: #f5f5f5;
+  border-radius: 16px;
+}
+
+.family-invitation-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.family-invitation-row p {
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.family-cancel-invitation {
+  background: #ffffff;
+  color: #262626;
+  padding: 9px 16px;
+  font-size: 12px;
+}
+
+/* MESSAGES */
+
+.family-success {
+  background: #e5edce;
+  color: #3c5127;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.family-error {
+  background: #faece8;
+  color: #a3361f;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.family-back {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1200px) {
+  .family-member-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .family-invite-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .family-member-grid,
+  .family-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .family-member-card,
+  .family-form,
+  .family-share-panel,
+  .family-info-panel,
+  .family-balance-panel {
+    padding: 20px;
+  }
+
+  .family-toolbar .dash-button {
+    width: 100%;
+  }
+}
+
+/* HomeSync additions: family name + code, role switch, plan banner */
+
+.family-toolbar {
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.family-title h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+}
+
+.family-title p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #777770;
+}
+
+.family-title .family-code {
+  color: #262626;
+  font-weight: 600;
+}
+
+.family-member-card .family-role-switch {
+  align-self: center;
+  padding: 4px 8px;
+  background: transparent;
+  color: #777770;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.family-plan {
+  border-radius: 26px;
+  padding: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.family-plan h2 {
+  margin: 6px 0;
+  font-size: 23px;
+}
+
+.family-plan p {
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Invitation sent */
+
+.family-sent {
+  max-width: 620px;
+  width: 100%;
+  margin: 24px auto 0;
+  align-items: center;
+  text-align: center;
+}
+
+.family-sent > .dash-button {
+  width: 100%;
+}
+
+.family-sent-check {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #c6d99b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.family-sent-row {
+  width: 100%;
+  text-align: left;
+  background: #dfe1ed;
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+/* Personal details on member cards */
+.family-bio {
+  font-size: 13px;
+  line-height: 1.45;
+  font-style: italic;
+  color: #4a4a46;
+  overflow-wrap: anywhere;
+}
+
+.family-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.family-contact span,
+.family-contact a {
+  padding: 5px 10px;
+  border-radius: 50px;
+  background: #f5f5f5;
+  color: #262626;
+  text-decoration: none;
+}
+
+.family-contact a:hover {
+  background: #e9e9df;
+}
+
+.family-contact .family-birthday-soon {
+  background: #c6d99b;
+  font-weight: 600;
+}
+
+/* Household role ("Mom", "Teen"...) */
+.family-household-role {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 50px;
+  background: #262626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Admin pop-up: roles and removal */
+.member-manager {
+  gap: 14px;
+}
+
+.member-role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.member-role-chips button {
+  padding: 7px 14px;
+  border: 1px solid #e9e9df;
+  border-radius: 50px;
+  background: #f5f5f5;
+  color: #262626;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.member-role-chips button.selected {
+  background: #262626;
+  border-color: #262626;
+  color: #ffffff;
+}
+
+.member-access {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.member-access label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #e9e9df;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.member-access label.selected {
+  border-color: #262626;
+  background: #f5f5f5;
+}
+
+.member-access input {
+  margin-top: 3px;
+  accent-color: #262626;
+}
+
+.member-access span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.member-access small {
+  font-size: 12px;
+  color: #777770;
+}
+
+.member-remove-link {
+  align-self: center;
+  border: 0;
+  background: transparent;
+  color: #b3261e;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.member-remove-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.member-remove-confirm ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #4a4a46;
+}
+
+.member-remove-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.member-remove-actions .dash-button {
+  flex: 1;
+}
+
+.member-remove-button {
+  background: #b3261e !important;
+  color: #ffffff !important;
+}
