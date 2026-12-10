@@ -12,7 +12,7 @@ coordinating), then shows how the work is shared.
 | Backend | Node.js, Express, Mongoose, JWT auth, zod validation | `backend/` |
 | Database | MongoDB | — |
 | ML | Python, FastAPI, scikit-learn | `ml/` |
-| AI | OpenAI API, OpenAI Agents SDK (optional; there is a rule-based fallback) | `backend/src/ai/`, `backend/src/services/ai.js` · docs: `docs/AI_README.md` |
+| AI | OpenAI API| `backend/src/ai/`, `backend/src/services/ai.js` · docs: `docs/AI_README.md` |
 | Design | Figma (UI/UX and prototype) | `HomeSync.fig` |
 
 ---
