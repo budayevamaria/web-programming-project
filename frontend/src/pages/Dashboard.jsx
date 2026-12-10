@@ -1,132 +1,245 @@
-import { Link } from 'react-router-dom';
-import { Heart, Plus } from 'lucide-react';
-import { Topbar, PageHead } from '../components/Layout';
-import { Empty, ErrorBox, Loader, Progress, useApi } from '../components/ui';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { CalendarRange, Flame, Heart } from 'lucide-react';
+import { Topbar } from '../components/Layout';
+import { ErrorBox, Loader, useApi, useToast } from '../components/ui';
+import { GettingStarted, Tour, useOnboardingPrefs } from '../components/Onboarding';
+import WeekSummary from '../components/WeekSummary';
+import { patch } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
-  addDays, firstName, longDate, MENTAL, MENTAL_KEYS, PRIORITY_LABEL, STATUS_LABEL, time, timeAgo, timeRange,
+  addDays, assigneeLabel, firstName, longDate, MENTAL, MENTAL_COLOR, MENTAL_KEYS, PRIORITY_LABEL, STATUS_LABEL, time, taskColor, timeAgo, timeRange,
 } from '../lib/format';
+import { t as tr, locale } from '../lib/i18n';
 
-const FOCUS_TONES = ['tone-dark', 'tone-olive', 'tone-lavender'];
-const SLOT_TONES = ['tone-olive', 'tone-mist', 'tone-sand', 'tone-lavender'];
+const SLOT_COLORS = ['green', 'lavender', 'beige', 'purple'];
 
 function activityText(a) {
-  const who = a.isYou ? 'You' : firstName(a.actor?.name || 'Someone');
-  if (a.verb === 'joined') return `${who} joined ${a.targetTitle}`;
-  if (a.verb === 'created') return `${who} created ${a.targetTitle}`;
-  return `${who} ${a.verb} ${a.targetTitle}`;
+  const who = a.isYou ? tr('You') : firstName(a.actor?.name || tr('Someone'));
+  const target = a.targetTitle;
+  if (a.kind === 'Starter chores') return tr('{who} added starter chores: {target}', { who, target: tr(target) });
+  if (a.verb === 'thanked') {
+    // the server writes "Nika for “Do the laundry”"
+    const m = /^(.+) for “(.*)”$/.exec(target || '');
+    if (m) return tr('{who} thanked {name} for “{title}”', { who, name: m[1], title: m[2] });
+  }
+  if (a.verb === 'removed') {
+    const m = /^(.+) from the family$/.exec(target || '');
+    if (m) return tr('{who} removed {name} from the family', { who, name: m[1] });
+  }
+  const known = ['joined', 'created', 'thanked', 'added', 'completed', 'planned', 'took on', 'wrapped up', 'removed'];
+  // "You" gets its own sentences: in Russian the verb agrees with it ("Вы добавили")
+  if (known.includes(a.verb)) return a.isYou ? tr(`You ${a.verb} {target}`, { target }) : tr(`{who} ${a.verb} {target}`, { who, target });
+  return `${who} ${a.verb} ${target}`;
 }
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const { data, error, loading } = useApi('/dashboard');
   const today = new Date();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [toast, showToast] = useToast();
+  const saveOnboarding = useOnboardingPrefs();
+
+  // First steps
+  const { data: gs, setData: setGs } = useApi('/getting-started');
+  const [touring, setTouring] = useState(false);
+  const showChecklist = gs && !gs.complete && !gs.dismissed;
+  useEffect(() => {
+    // a brand-new family gets the tour once, by itself
+    if (gs && !gs.tour && !gs.dismissed && gs.steps.filter((s) => s.done).length <= 2) {
+      const t = setTimeout(() => setTouring(true), 700);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [gs]);
+  function finishTour() {
+    setTouring(false);
+    setGs((g) => ({ ...g, tour: true }));
+    saveOnboarding({ tour: true });
+  }
+  function closeChecklist() {
+    setGs((g) => ({ ...g, dismissed: true }));
+    saveOnboarding({ dismissed: true });
+    showToast(tr('Hidden. Everything is still in the menu on the left.'));
+  }
+
+  // Came from the starter chores step
+  useEffect(() => {
+    if (location.state?.starter) {
+      showToast(tr('Starter chores added for everyone. Change or delete them any time.'));
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate, showToast]);
+
+  // Weekly summary: by itself on Sunday and Monday (until closed), or when asked for
+  const { data: week } = useApi('/week-summary');
+  const askedForWeek = params.get('week') === '1';
+  const [weekClosed, setWeekClosed] = useState(false);
+  const showWeek = week && !weekClosed && (askedForWeek || (week.showNow && !week.seen));
+  async function closeWeek() {
+    setWeekClosed(true);
+    if (askedForWeek) {
+      const next = new URLSearchParams(params);
+      next.delete('week');
+      setParams(next, { replace: true });
+    }
+    if (week.showNow) {
+      try {
+        const { user: u } = await patch('/auth/me/prefs', { summary: { seen: week.week } });
+        updateUser(u);
+      } catch {
+        /* it shows again next time */
+      }
+    }
+  }
+  const openWeek = () => {
+    setWeekClosed(false);
+    setParams(new URLSearchParams({ week: '1' }), { replace: true });
+  };
 
   return (
     <>
       <Topbar crumb="Dashboard" />
-      <PageHead
-        title={
-          <span className="row" style={{ gap: 12 }}>
-            Hello, {firstName(user.name)}! <Heart size={30} strokeWidth={2.2} />
-          </span>
-        }
-        sub={`${longDate(today)} · Let’s lighten today’s load.`}
-        action={
-          <Link to="/app/tasks/new" className="btn btn-dark" style={{ minWidth: 184 }}>
-            <Plus size={16} /> Create task
-          </Link>
-        }
-      />
+
+      {/* GREETING */}
+      <section className="dash-heading">
+        <div>
+          <h1>{tr('Hello, {firstName}! ♡', { firstName: firstName(user.name) })}</h1>
+          <p>{tr('{longDate} · Let\'s lighten today\'s load.', { longDate: longDate(today) })}</p>
+          {data?.me && (
+            <div className="dash-progress-chips">
+              {data.me.streak > 0 && (
+                <span className="dash-chip dash-chip-streak" title={tr('Days in a row with at least one finished chore')}>
+                  <Flame size={14} /> {tr('{n}-day streak', { n: data.me.streak })}</span>
+              )}
+              {data.me.thanksThisWeek > 0 && (
+                <span className="dash-chip dash-chip-thanks">
+                  <Heart size={13} fill="currentColor" /> {tr('{n} thank-yous this week', { n: data.me.thanksThisWeek })}</span>
+              )}
+              {!showWeek && (
+                <button type="button" className="dash-chip dash-chip-week" onClick={openWeek}>
+                  <CalendarRange size={14} />{' '}{tr('Your week so far')}</button>
+              )}
+            </div>
+          )}
+        </div>
+        <Link to="/app/tasks/new" className="dash-button">{tr('+ Create task')}</Link>
+      </section>
+
       <ErrorBox error={error} />
       {loading && !data && <Loader />}
+
+      {showChecklist && <GettingStarted data={gs} onTour={() => setTouring(true)} onClose={closeChecklist} />}
+      {showWeek && <WeekSummary data={week} onClose={closeWeek} />}
+      {touring && <Tour onFinish={finishTour} />}
+
       {data && (
-        <div className="stack-lg">
-          <section className="grid-4" aria-label="At a glance">
+        <>
+          {/* STATISTICS */}
+          <section className="dash-stat-grid" aria-label={tr('At a glance')}>
             {[
-              ['tone-sand', data.stats.totalChores, 'Total chores', '/app/tasks'],
-              ['tone-olive', data.stats.completed, 'Completed', '/app/tasks'],
-              ['tone-mist', data.stats.upcomingEvents, 'Upcoming events', '/app/calendar'],
-              ['tone-lavender', data.stats.members, 'Family members', '/app/family'],
-            ].map(([tone, v, label, to]) => (
-              <Link key={label} to={to} className={`stat ${tone}`}>
-                <span className="stat-value">{v}</span>
-                <span className="stat-label">{label}</span>
+              ['beige', data.stats.totalChores, 'Total chores', '/app/tasks'],
+              ['green', data.stats.completed, 'Completed', '/app/tasks'],
+              ['lavender', data.stats.upcomingEvents, 'Upcoming events', '/app/calendar'],
+              ['purple', data.stats.members, 'Family members', '/app/family'],
+            ].map(([color, value, label, to]) => (
+              <Link key={label} to={to} className={`dash-stat dash-color-${color}`}>
+                <strong>{value}</strong>
+                <span>{tr(label)}</span>
               </Link>
             ))}
           </section>
 
-          <section className="split-wide">
-            <div className="stack" style={{ gap: 14 }}>
-              <h2 className="h2">Your focus for today</h2>
-              {data.focus.length === 0 && <Empty>Nothing due today. A calm day — or a good moment to plan ahead.</Empty>}
+          {/* TASKS AND SCHEDULE */}
+          <section className="dash-overview-grid">
+            <div className="dash-focus">
+              <h2>{tr('Your focus for today')}</h2>
+              {data.focus.length === 0 && (
+                <p className="dash-empty">{tr('Nothing due today. A calm day — or a good moment to plan ahead.')}</p>
+              )}
               {data.focus.map((t, i) => (
-                <Link key={t.id} to={`/app/tasks/${t.id}`} className={`preview ${FOCUS_TONES[i % 3]}`}>
-                  <span className="title">{t.title}</span>
-                  <span className="meta">
-                    {`${timeRange(t.dueAt, t.durationMinutes)}   ·   ${firstName(t.assignee?.name || '')}   ·   ${
-                      i === 0 && t.priority === 'high' ? PRIORITY_LABEL.high : STATUS_LABEL[t.status]
-                    }`}
-                  </span>
+                <Link key={t.id} to={`/app/tasks/${t.id}`} className="dash-task" style={{ background: taskColor(t) }}>
+                  <h3>{t.title}</h3>
+                  <div className="dash-task-details">
+                    <span>{timeRange(t.dueAt, t.durationMinutes)}</span>
+                    <span>·</span>
+                    <span>{assigneeLabel(t)}</span>
+                    <span>·</span>
+                    <span>{i === 0 && t.priority === 'high' ? PRIORITY_LABEL.high : STATUS_LABEL[t.status]}</span>
+                  </div>
                 </Link>
               ))}
-              <Link to="/app/tasks" className="btn btn-white btn-block">View all tasks →</Link>
+              <Link to="/app/tasks" className="dash-button dash-button-white">{tr('View all tasks →')}</Link>
             </div>
 
-            <div className="card stack" style={{ gap: 18 }}>
-              <h2 className="h2">Today’s schedule</h2>
-              <p className="tiny muted semibold" style={{ whiteSpace: 'pre' }}>
-                {[0, 1, 2, 3]
-                  .map((d) => addDays(today, d).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' }).toUpperCase())
-                  .map((s) => s.split(' ').reverse().join(' '))
-                  .join('     ')}
-              </p>
-              {data.schedule.length === 0 && <Empty>Nothing scheduled today.</Empty>}
+            <article className="dash-panel dash-schedule">
+              <h2>{tr('Today\'s schedule')}</h2>
+              <div className="dash-days">
+                {[0, 1, 2, 3].map((d) => (
+                  <span key={d} className={d === 0 ? 'current' : ''}>
+                    {addDays(today, d).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric' })}
+                  </span>
+                ))}
+              </div>
+              {data.schedule.length === 0 && <p className="dash-empty">{tr('Nothing scheduled today.')}</p>}
               {data.schedule.map((s, i) => (
                 <Link
                   key={s.type + s.id}
                   to={s.type === 'task' ? `/app/tasks/${s.id}` : '/app/calendar?view=day'}
-                  className={`slot ${SLOT_TONES[i % SLOT_TONES.length]}`}
+                  className={s.type === 'task' ? 'dash-event' : `dash-event dash-color-${SLOT_COLORS[i % SLOT_COLORS.length]}`}
+                  style={s.type === 'task' ? { background: taskColor(s) } : undefined}
                 >
-                  <span className="time">{time(s.time)}</span>
-                  <span className="name">{s.title}</span>
+                  <span>{time(s.time)}</span>
+                  <strong>{s.type === 'task' && '✓ '}{s.title}</strong>
                 </Link>
               ))}
-              <Link to="/app/calendar" className="btn btn-light btn-block">Open calendar →</Link>
-            </div>
+              <Link to="/app/calendar" className="dash-button dash-button-light">{tr('Open calendar →')}</Link>
+            </article>
           </section>
 
-          <section className="grid-2">
-            <div className="card stack" style={{ gap: 18 }}>
-              <h2 className="h3">A home in motion</h2>
-              {data.activity.length === 0 && <p className="muted small">Activity from your family will show up here.</p>}
+          {/* ACTIVITY AND MENTAL LOAD */}
+          <section className="dash-bottom-grid">
+            <article className="dash-panel dash-activity">
+              <h2>{tr('A home in motion')}</h2>
+              {data.activity.length === 0 && <p className="dash-empty">{tr('Activity from your family will show up here.')}</p>}
               {data.activity.map((a) => (
-                <div key={a.id} className="stack-sm" style={{ gap: 6 }}>
-                  <span className="semibold">{activityText(a)}</span>
-                  <span className="tiny muted">{timeAgo(a.createdAt)} · {a.kind}</span>
+                <div className="dash-activity-item" key={a.id}>
+                  <strong>{activityText(a)}</strong>
+                  <span>{timeAgo(a.createdAt)} · {tr(a.kind)}</span>
                 </div>
               ))}
-            </div>
+            </article>
 
-            <div className="card stack">
-              <h2 className="h3">The invisible work, visible.</h2>
+            <article className="dash-panel dash-mental">
+              <h2>{tr('The invisible work, visible.')}</h2>
               {(() => {
-                const max = Math.max(1, ...MENTAL_KEYS.map((k) => data.mentalByCategory[k]));
-                return MENTAL_KEYS.map((k) => (
-                  <div key={k} className="bar-row">
-                    <div className="row-between small">
-                      <span style={{ fontWeight: 500 }}>{MENTAL[k].label}</span>
-                      <span className="semibold" style={{ width: 40 }}>{data.mentalByCategory[k]}</span>
+                const total = MENTAL_KEYS.reduce((sum, k) => sum + data.mentalByCategory[k], 0);
+                return MENTAL_KEYS.map((k) => {
+                  const value = data.mentalByCategory[k];
+                  return (
+                    <div className="dash-progress" key={k}>
+                      <div className="dash-progress-label">
+                        <span>{MENTAL[k].label}</span>
+                        <strong>{value}</strong>
+                      </div>
+                      <div className="dash-progress-track" role="progressbar" aria-label={MENTAL[k].label}
+                        aria-valuenow={value} aria-valuemin={0} aria-valuemax={total}>
+                        <div className={`dash-progress-fill dash-color-${MENTAL_COLOR[k]}`}
+                          style={{ width: `${total ? (value / total) * 100 : 0}%` }} />
+                      </div>
                     </div>
-                    <Progress value={(data.mentalByCategory[k] / max) * 75} color={MENTAL[k].color} />
-                  </div>
-                ));
+                  );
+                });
               })()}
-              <Link to="/app/mental-load" className="btn btn-mist btn-block">Share the mental load →</Link>
-            </div>
+              <Link to="/app/mental-load" className="dash-button dash-button-purple">{tr('Share the mental load →')}</Link>
+            </article>
           </section>
-        </div>
+        </>
       )}
+      {toast}
     </>
   );
 }

@@ -18,6 +18,8 @@ const responsibilitySchema = new mongoose.Schema(
     reminderMinutes: { type: Number, min: 0, max: 10080, default: null },
     includes: { type: String, trim: true, maxlength: 1000, default: '' },
     relatedTask: { type: ObjectId, ref: 'Task', default: null },
+    // 'delegation': added automatically when someone assigns a chore to another person
+    source: { type: String, enum: ['person', 'delegation'], default: 'person' },
     status: { type: String, enum: ['active', 'done'], default: 'active' },
     completedAt: { type: Date, default: null },
   },

@@ -21,6 +21,8 @@ function createApp() {
   app.use('/api/halyk', require('./routes/halykHooks'));
   app.use('/api/reports', require('./routes/reports'));
   app.use('/api/work', require('./routes/work'));
+  app.use('/api/users', require('./routes/users'));
+  app.use('/api/shopping', require('./routes/shopping'));
   app.use('/api', require('./routes/insights'));
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));

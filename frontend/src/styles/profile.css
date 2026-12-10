@@ -1,0 +1,388 @@
+/* PROFILE */
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 32px;
+  border-radius: 26px;
+  background: #dfe1ed;
+  flex-wrap: wrap;
+}
+
+.profile-hero .avatar {
+  font-size: 34px;
+  box-shadow: 0 0 0 6px #ffffff;
+}
+
+.profile-hero-text {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #696971;
+}
+
+.profile-hero-text h1 {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+
+.profile-hero-text p {
+  font-size: 14px;
+  color: #696971;
+}
+
+.profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile-tags span {
+  padding: 6px 12px;
+  border-radius: 50px;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.profile-tags .profile-tag-premium {
+  background: #c6d99b;
+}
+
+.profile-logout {
+  border: 0;
+  cursor: pointer;
+}
+
+.profile-stat-text {
+  font-size: 18px !important;
+  line-height: 1.3 !important;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-form .task-field input:disabled {
+  color: #777770;
+  cursor: not-allowed;
+}
+
+.profile-hint {
+  font-size: 11px;
+  color: #777770;
+}
+
+.profile-field-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-color {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  color: #262626;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: transform 0.15s;
+}
+
+.profile-color:hover {
+  transform: scale(1.06);
+}
+
+.profile-color.selected {
+  outline-color: #262626;
+}
+
+@media (max-width: 900px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .profile-hero {
+    padding: 24px;
+  }
+
+  .profile-hero-text h1 {
+    font-size: 28px;
+  }
+
+  .profile-logout {
+    width: 100%;
+  }
+}
+
+/* Profile photo */
+
+.profile-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 180px;
+}
+
+.profile-photo-button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 50px;
+  background: #262626;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.profile-photo-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.profile-photo-remove {
+  border: 0;
+  background: transparent;
+  color: #696971;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.profile-photo-error {
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Avatar picker */
+
+.profile-avatar-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.profile-avatar-button:hover {
+  transform: scale(1.03);
+}
+
+.profile-color {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  display: inline-flex;
+  background: transparent;
+}
+
+.profile-color:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.avatar-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(38, 38, 38, 0.35);
+}
+
+.avatar-picker {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.avatar-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.avatar-picker-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.avatar-picker-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f5f5f5;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.avatar-picker-close:hover {
+  background: #dfe1ed;
+}
+
+.avatar-picker-photo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.avatar-picker-photo .dash-button {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Personal details */
+.profile-bio {
+  max-width: 560px;
+  color: #262626 !important;
+  font-style: italic;
+}
+
+.profile-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-form label em {
+  margin-left: 4px;
+  font-style: normal;
+  font-weight: 400;
+  color: #777770;
+}
+
+.profile-form textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+
+@media (max-width: 720px) {
+  .profile-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Avatar colour = task colour */
+.avatar-picker-note {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #4a4a46;
+}
+
+.avatar-picker-note i {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.avatar-picker-everyone {
+  padding: 1px 8px;
+  border-radius: 50px;
+  background: #f7e08a;
+  font-weight: 600;
+}
+
+.profile-color {
+  position: relative;
+}
+
+.profile-color.taken {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.profile-color small {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: #262626;
+  white-space: nowrap;
+}
+
+.avatar-picker .profile-colors {
+  padding-bottom: 14px;
+}
+
+.avatar-picker-task-colors {
+  display: flex;
+  gap: 10px;
+}
+
+.avatar-picker-task-colors button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.avatar-picker-task-colors button.selected {
+  border-color: #262626;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.avatar-picker-task-colors button.taken {
+  opacity: 0.3;
+  cursor: not-allowed;
+}

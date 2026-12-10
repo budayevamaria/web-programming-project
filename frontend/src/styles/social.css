@@ -1,0 +1,560 @@
+/* First steps, weekly summary, streaks, thanks and comments */
+
+/* ---- Dashboard chips: streak, thanks, "your week" ---- */
+.dash-progress-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dash-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 50px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #262626;
+  background: #ffffff;
+}
+
+.dash-chip-streak {
+  background: #f3d6b8;
+}
+
+.dash-chip-thanks {
+  background: #f2c4ce;
+}
+
+.dash-chip-week {
+  cursor: pointer;
+  border: 1px solid #e3e3e3;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.dash-chip-week:hover {
+  border-color: #8c9e63;
+  transform: translateY(-1px);
+}
+
+.dash-chip-week:focus-visible {
+  outline: 2px solid #c6d99b;
+  outline-offset: 1px;
+}
+
+/* ---- Get started ---- */
+.getting-started,
+.week-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.getting-started-head,
+.week-summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.getting-started h2,
+.week-summary h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.getting-started-head p {
+  margin: 4px 0 0;
+  color: #777770;
+  font-size: 14px;
+}
+
+.getting-started-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.getting-started-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #77776f;
+  cursor: pointer;
+}
+
+.getting-started-close:hover {
+  background: #f0f0ec;
+  color: #262626;
+}
+
+.getting-started-close:focus-visible {
+  outline: 2px solid #c6d99b;
+}
+
+.getting-started-progress {
+  height: 8px;
+  background: #f0f0ec;
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.getting-started-progress div {
+  height: 100%;
+  background: #c6d99b;
+  border-radius: 50px;
+  transition: width 0.4s ease;
+}
+
+.getting-started-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.getting-started-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px;
+  background: #f5f5f5;
+  border-radius: 16px;
+}
+
+.getting-started-list li.done {
+  background: #f4f8e8;
+}
+
+.getting-started-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 1.5px solid #c9c9c0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #ffffff;
+}
+
+.getting-started-list li.done .getting-started-check {
+  background: #5f7d2c;
+  border-color: #5f7d2c;
+}
+
+.getting-started-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.getting-started-text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.getting-started-text a {
+  color: #262626;
+  text-decoration: none;
+}
+
+.getting-started-text a:hover strong {
+  text-decoration: underline;
+}
+
+.getting-started-list li.done .getting-started-text strong {
+  color: #5f5f58;
+}
+
+.getting-started-text span {
+  font-size: 12px;
+  color: #77776f;
+}
+
+.getting-started-extra {
+  margin-left: 34px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f7238;
+}
+
+/* ---- Weekly summary ---- */
+.week-summary {
+  border: 1.5px solid #e3edc6;
+}
+
+.week-summary-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #77776f;
+}
+
+.week-summary-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
+  color: #5f5f58;
+}
+
+.week-summary-totals strong {
+  font-size: 18px;
+  color: #262626;
+  margin-right: 4px;
+}
+
+.week-summary-totals .week-overdue strong {
+  color: #a3361f;
+}
+
+.week-summary-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.week-highlight {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 18px;
+}
+
+.week-highlight span {
+  font-size: 12px;
+  color: #3f3f3a;
+}
+
+.week-highlight strong {
+  font-size: 20px;
+}
+
+.week-highlight em {
+  font-style: normal;
+  font-size: 13px;
+  color: #3f3f3a;
+}
+
+.week-summary-people {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-summary-people li {
+  display: grid;
+  grid-template-columns: 30px 80px minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.week-person-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.week-bar {
+  height: 10px;
+  background: #f0f0ec;
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.week-bar span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 50px;
+  filter: saturate(1.4) brightness(0.92);
+}
+
+.week-person-stats {
+  font-size: 12px;
+  color: #77776f;
+  white-space: nowrap;
+}
+
+/* ---- Welcome tour ---- */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+}
+
+.tour-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.tour-spotlight {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(24, 24, 20, 0.5);
+  outline: 2px solid #c6d99b;
+  pointer-events: none;
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+.tour-bubble {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  animation: tour-in 0.2s ease;
+}
+
+.tour-bubble:focus {
+  outline: none;
+}
+
+.tour-step {
+  font-size: 12px;
+  font-weight: 600;
+  color: #77776f;
+}
+
+.tour-bubble h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.tour-bubble p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #3f3f3a;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.tour-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.tour-nav .dash-button {
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.tour-skip {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  color: #77776f;
+  cursor: pointer;
+}
+
+.tour-skip:hover {
+  color: #262626;
+  text-decoration: underline;
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---- Thanks on a finished chore ---- */
+.task-thanks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-thanks:empty {
+  display: none;
+}
+
+.task-thanks-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 14px;
+  background: #fbeef1;
+  border-radius: 14px;
+  color: #8a3a4c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---- Comments ---- */
+.task-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  scroll-margin-top: 24px;
+}
+
+.task-comments h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.task-comments-count {
+  padding: 1px 8px;
+  background: #ecece8;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.task-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-comment {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.task-comment-body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  background: #f5f5f5;
+  border-radius: 4px 16px 16px 16px;
+}
+
+.task-comment.mine .task-comment-body {
+  background: #f4f8e8;
+}
+
+.task-comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #77776f;
+}
+
+.task-comment-meta strong {
+  color: #262626;
+  font-size: 13px;
+}
+
+.task-comment-body p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.task-comment-delete {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #77776f;
+  cursor: pointer;
+}
+
+.task-comment-delete:hover {
+  background: #faece8;
+  color: #a3361f;
+}
+
+.task-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-comment-form .task-field {
+  margin: 0;
+}
+
+.task-comment-form textarea {
+  min-height: 64px;
+}
+
+.task-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-comment-actions .dash-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+}
+
+@media (max-width: 720px) {
+  .getting-started-head {
+    flex-direction: column;
+  }
+
+  .week-summary-people li {
+    grid-template-columns: 30px 1fr auto;
+  }
+
+  .week-bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight,
+  .tour-bubble,
+  .getting-started-progress div,
+  .dash-chip-week {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
 const express = require('express');
+const { avatarUrl } = require('../models/User');
 const { z } = require('zod');
 const Event = require('../models/Event');
 const Activity = require('../models/Activity');
@@ -10,7 +11,7 @@ const router = express.Router();
 router.use(requireAuth, requireFamily);
 
 const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid id');
-const POPULATE = { path: 'participants', select: 'name avatarColor' };
+const POPULATE = { path: 'participants', select: 'name avatarColor avatarVersion' };
 
 function serialize(e) {
   return {
@@ -21,7 +22,7 @@ function serialize(e) {
     end: e.end,
     location: e.location,
     category: e.category,
-    participants: (e.participants || []).map((p) => ({ id: p._id.toString(), name: p.name, avatarColor: p.avatarColor })),
+    participants: (e.participants || []).map((p) => ({ id: p._id.toString(), name: p.name, avatarColor: p.avatarColor, avatarUrl: avatarUrl(p) })),
     reminderMinutes: e.reminderMinutes,
     notifyParticipants: e.notifyParticipants,
   };

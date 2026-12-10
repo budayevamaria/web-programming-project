@@ -7,6 +7,7 @@ import { useAuth } from '../lib/auth';
 import { post } from '../lib/api';
 import { firstName, longDate, MENTAL, MENTAL_KEYS } from '../lib/format';
 import { EffortBars, MethodNote } from './Analytics';
+import { t as tr } from '../lib/i18n';
 
 const TABS = [
   ['/app/ai', 'AI Assistant', true],
@@ -21,15 +22,15 @@ function AiShell({ crumb, action, children }) {
     <>
       <Topbar crumb={crumb} />
       <PageHead
-        title={<span className="row" style={{ gap: 12 }}>Hello, {firstName(user.name)}! <Heart size={30} strokeWidth={2.2} /></span>}
-        sub={`${longDate(new Date())} · Let’s lighten today’s load.`}
+        title={<span className="row" style={{ gap: 12 }}>{tr('Hello, {firstName}!', { firstName: firstName(user.name) })}{' '}<Heart size={30} strokeWidth={2.2} /></span>}
+        sub={`${longDate(new Date())} · ${tr('Let’s lighten today’s load.')}`}
         action={action}
       />
-      <nav className="ai-tabs" aria-label="AI workspace">
+      <nav className="ai-tabs" aria-label={tr('AI workspace')}>
         {TABS.map(([to, label, end]) => (
           <NavLink key={to} to={to} end={end}>
             {to === '/app/ai' && <Sparkles size={14} />}
-            {label}
+            {tr(label)}
           </NavLink>
         ))}
       </nav>
@@ -101,7 +102,7 @@ export function AiAssistant() {
   const { user, family } = useAuth();
   const intro = {
     role: 'assistant',
-    content: `Hi ${firstName(user.name)}, what’s on your mind?\nI can help you see the work behind the work — and find a way to share it that feels fair to everyone.`,
+    content: tr('Hi {name}, what’s on your mind?\nI can help you see the work behind the work — and find a way to share it that feels fair to everyone.', { name: firstName(user.name) }),
   };
   const [messages, setMessages] = useState(savedChat || [intro]);
   const [input, setInput] = useState('');
@@ -146,24 +147,23 @@ export function AiAssistant() {
       crumb="AI Assistant"
       action={
         <button className="btn btn-dark" style={{ minWidth: 200 }} onClick={() => { savedChat = null; setMessages([intro]); }}>
-          <Plus size={16} /> New conversation
-        </button>
+          <Plus size={16} />{' '}{tr('New conversation')}</button>
       }
     >
       <div className="split">
         <section className="card stack" style={{ padding: 28 }}>
           <div>
-            <div className="row h4" style={{ gap: 8 }}><Sparkles size={16} /> HomeSync AI</div>
-            <div className="eyebrow" style={{ marginTop: 6 }}>{'Your household  ·  '}{messages.length > 1 ? 'Conversation' : 'New conversation'}</div>
+            <div className="row h4" style={{ gap: 8 }}><Sparkles size={16} />{' '}{tr('HomeSync AI')}</div>
+            <div className="eyebrow" style={{ marginTop: 6 }}>{tr('Your household')}{'  ·  '}{messages.length > 1 ? tr('Conversation') : tr('New conversation')}</div>
           </div>
           <div className="chat" aria-live="polite">
             {messages.map((m, i) => (
               <div key={i} className={`bubble ${m.role === 'user' ? 'me' : 'ai'}`}>
-                <div className="who">{m.role === 'user' ? 'You' : 'HomeSync AI'}</div>
+                <div className="who">{m.role === 'user' ? tr('You') : tr('HomeSync AI')}</div>
                 {m.role === 'user' ? m.content : <FormattedText text={m.content} />}
                 {m.agents?.length > 0 && (
-                  <div className="agent-trail" title="HomeSync Manager asked these specialist agents">
-                    <Sparkles size={12} /> {m.agents.map((a) => AGENT_LABELS[a] || a).join(' · ')}
+                  <div className="agent-trail" title={tr('HomeSync Manager asked these specialist agents')}>
+                    <Sparkles size={12} /> {m.agents.map((a) => tr(AGENT_LABELS[a]) || a).join(' · ')}
                   </div>
                 )}
               </div>
@@ -171,22 +171,22 @@ export function AiAssistant() {
             {busy && (
               <div className="bubble ai">
                 <span className="typing"><i /><i /><i /></span>
-                {slow && <div className="tiny muted" style={{ marginTop: 8 }}>HomeSync agents are looking at your household’s chores and responsibilities… this can take up to a minute.</div>}
+                {slow && <div className="tiny muted" style={{ marginTop: 8 }}>{tr('HomeSync agents are looking at your household’s chores and responsibilities… this can take up to a minute.')}</div>}
               </div>
             )}
             <ErrorBox error={error} />
             <div ref={endRef} />
           </div>
           <form className="composer" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about tasks, planning or sharing the load…" aria-label="Message" maxLength={2000} />
-            <button className="btn btn-dark btn-sm" disabled={busy || !input.trim()} aria-label="Send"><ArrowUp size={16} /></button>
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={tr('Ask about tasks, planning or sharing the load…')} aria-label={tr('Message')} maxLength={2000} />
+            <button className="btn btn-dark btn-sm" disabled={busy || !input.trim()} aria-label={tr('Send')}><ArrowUp size={16} /></button>
           </form>
-          <p className="tiny muted">AI suggestions are a starting point. Your family decides what changes.</p>
+          <p className="tiny muted">{tr('AI suggestions are a starting point. Your family decides what changes.')}</p>
         </section>
 
         <aside className="stack">
           <div className="card tone-mist stack" style={{ boxShadow: 'none' }}>
-            <h2 className="h3">Your home, in context</h2>
+            <h2 className="h3">{tr('Your home, in context')}</h2>
             <div>
               <div className="semibold">{family?.name}</div>
               <div className="small muted">{family?.members.map((m) => firstName(m.name)).join(' · ')}</div>
@@ -194,20 +194,20 @@ export function AiAssistant() {
             <div className="grid-2" style={{ gap: 10 }}>
               <div className="stat tone-white" style={{ padding: 14 }}>
                 <span className="stat-value" style={{ fontSize: 26 }}>{ctx.data?.activeChores ?? '–'}</span>
-                <span className="tiny">active chores</span>
+                <span className="tiny">{tr('active chores')}</span>
               </div>
               <div className="stat tone-white" style={{ padding: 14 }}>
                 <span className="stat-value" style={{ fontSize: 26 }}>{ctx.data?.responsibilities ?? '–'}</span>
-                <span className="tiny">mental-load responsibilities</span>
+                <span className="tiny">{tr('mental-load responsibilities')}</span>
               </div>
             </div>
           </div>
           <div className="card stack-sm">
-            <h2 className="h4" style={{ marginBottom: 6 }}>Start with a question</h2>
+            <h2 className="h4" style={{ marginBottom: 6 }}>{tr('Start with a question')}</h2>
             {STARTERS.map((s) => (
-              <button key={s} className="suggestion" onClick={() => send(s)} disabled={busy}>{s}</button>
+              <button key={s} className="suggestion" onClick={() => send(tr(s))} disabled={busy}>{tr(s)}</button>
             ))}
-            <p className="tiny muted" style={{ marginTop: 6 }}>Suggestions use your household’s recorded tasks and responsibilities.</p>
+            <p className="tiny muted" style={{ marginTop: 6 }}>{tr('Suggestions use your household’s recorded tasks and responsibilities.')}</p>
           </div>
         </aside>
       </div>
@@ -219,36 +219,34 @@ export function AiAssistant() {
 export function TaskAnalysis() {
   const { data, error, loading } = useApi('/analysis');
   return (
-    <AiShell crumb="Task analysis" action={<Link to="/app/ai" className="btn btn-dark" style={{ minWidth: 200 }}><Plus size={16} /> New conversation</Link>}>
+    <AiShell crumb="Task analysis" action={<Link to="/app/ai" className="btn btn-dark" style={{ minWidth: 200 }}><Plus size={16} />{' '}{tr('New conversation')}</Link>}>
       <ErrorBox error={error} />
       {loading && !data && <Loader />}
       {data && (
         <div className="stack-lg">
           <section className="grid-3">
-            <div className="stat tone-olive"><span className="stat-value">{data.activeChores}</span><span className="stat-label">Active physical chores</span></div>
-            <div className="stat tone-lavender"><span className="stat-value">{data.responsibilities}</span><span className="stat-label">Mental-load responsibilities</span></div>
-            <div className="stat tone-mist"><span className="stat-value">{data.kinds}</span><span className="stat-label">Kinds of invisible work</span></div>
+            <div className="stat tone-olive"><span className="stat-value">{data.activeChores}</span><span className="stat-label">{tr('Active physical chores')}</span></div>
+            <div className="stat tone-lavender"><span className="stat-value">{data.responsibilities}</span><span className="stat-label">{tr('Mental-load responsibilities')}</span></div>
+            <div className="stat tone-mist"><span className="stat-value">{data.kinds}</span><span className="stat-label">{tr('Kinds of invisible work')}</span></div>
           </section>
 
           <section className="card stack">
             <div>
-              <h2 className="h3">The task is only part of the story.</h2>
-              <p className="small muted" style={{ marginTop: 6 }}>
-                A sample of your recorded chores and responsibilities. Doing and thinking can belong to different people.
-              </p>
+              <h2 className="h3">{tr('The task is only part of the story.')}</h2>
+              <p className="small muted" style={{ marginTop: 6 }}>{tr('A sample of your recorded chores and responsibilities. Doing and thinking can belong to different people.')}</p>
             </div>
             {data.rows.length === 0 ? (
-              <Empty>Add some mental-load responsibilities to see the work behind your chores.</Empty>
+              <Empty>{tr('Add some mental-load responsibilities to see the work behind your chores.')}</Empty>
             ) : (
               <div className="task-table" style={{ gap: 10 }}>
                 <div className="task-head" style={{ gridTemplateColumns: '1.2fr 1.4fr 1.4fr' }}>
-                  <span>Household task</span><span>Physical work</span><span>Mental load</span>
+                  <span>{tr('Household task')}</span><span>{tr('Physical work')}</span><span>{tr('Mental load')}</span>
                 </div>
                 {data.rows.map((r) => (
                   <Link key={r.id} to={`/app/mental-load/${r.id}/edit`} className="task-row" style={{ gridTemplateColumns: '1.2fr 1.4fr 1.4fr', boxShadow: 'none', background: 'var(--bg)' }}>
                     <span className="t">{r.area}</span>
                     <span className="small">
-                      {r.physical ? `${r.physical.title} · ${r.physical.separate ? 'Separate task' : r.physical.assignee}` : <span className="muted">No linked chore</span>}
+                      {r.physical ? `${r.physical.title} · ${r.physical.separate ? tr('Separate task') : r.physical.assignee}` : <span className="muted">{tr('No linked chore')}</span>}
                     </span>
                     <span className="small">
                       <span className="tiny semibold" style={{ display: 'block', color: 'var(--muted)' }}>{MENTAL[r.category].label.toUpperCase()}</span>
@@ -258,11 +256,11 @@ export function TaskAnalysis() {
                 ))}
               </div>
             )}
-            <p className="tiny muted">Physical chores and mental-load responsibilities are counted separately, so the thinking never disappears inside the doing.</p>
+            <p className="tiny muted">{tr('Physical chores and mental-load responsibilities are counted separately, so the thinking never disappears inside the doing.')}</p>
           </section>
 
           <section className="stack">
-            <h2 className="h2">Make the invisible work visible.</h2>
+            <h2 className="h2">{tr('Make the invisible work visible.')}</h2>
             <div className="grid-4">
               {MENTAL_KEYS.map((k) => (
                 <div key={k} className={`cat-tile tone-${MENTAL[k].tone}`}>
@@ -272,7 +270,7 @@ export function TaskAnalysis() {
                 </div>
               ))}
             </div>
-            <p className="tiny muted">Counts reflect recorded assignments, not how hard anyone is working.</p>
+            <p className="tiny muted">{tr('Counts reflect recorded assignments, not how hard anyone is working.')}</p>
           </section>
         </div>
       )}
@@ -289,7 +287,7 @@ export function Workload() {
   const top = data?.members[0];
 
   return (
-    <AiShell crumb="Workload & fairness" action={<Link to="/app/ai" className="btn btn-dark" style={{ minWidth: 200 }}><Plus size={16} /> New conversation</Link>}>
+    <AiShell crumb="Workload & fairness" action={<Link to="/app/ai" className="btn btn-dark" style={{ minWidth: 200 }}><Plus size={16} />{' '}{tr('New conversation')}</Link>}>
       <ErrorBox error={error} />
       {loading && !data && <Loader />}
       {data && (
@@ -298,7 +296,7 @@ export function Workload() {
             {data.members.slice(0, 3).map((m, i) => (
               <div key={m.id} className={`stat tone-${['lavender', 'olive', 'mist'][i]}`}>
                 <span className="stat-value">{m.share}%</span>
-                <span className="stat-label">{firstName(m.name)} · estimated effort</span>
+                <span className="stat-label">{tr('{firstName} · estimated effort', { firstName: firstName(m.name) })}</span>
               </div>
             ))}
           </section>
@@ -306,52 +304,49 @@ export function Workload() {
           <section className="grid-2">
             <div className="card stack">
               <div>
-                <h2 className="h3">Physical work</h2>
-                <p className="small muted" style={{ marginTop: 6 }}>Share of {totalChores} active chores</p>
+                <h2 className="h3">{tr('Physical work')}</h2>
+                <p className="small muted" style={{ marginTop: 6 }}>{tr('Share of {totalChores} active chores', { totalChores })}</p>
               </div>
               {data.members.map((m) => (
                 <div key={m.id} className="bar-row">
-                  <span className="small semibold" style={{ whiteSpace: 'pre' }}>{`${firstName(m.name)}  ·  ${m.activeChores} chore${m.activeChores === 1 ? '' : 's'}`}</span>
+                  <span className="small semibold" style={{ whiteSpace: 'pre' }}>{`${firstName(m.name)}  ·  ${tr('{n} chores', { n: m.activeChores })}`}</span>
                   <div className="stacked"><div style={{ width: `${totalChores ? (m.activeChores / totalChores) * 100 : 0}%`, background: 'var(--olive)' }} /></div>
                 </div>
               ))}
-              <p className="tiny muted">Chore counts do not measure time or intensity.</p>
+              <p className="tiny muted">{tr('Chore counts do not measure time or intensity.')}</p>
             </div>
             <div className="card stack">
               <div>
-                <h2 className="h3">Mental load</h2>
-                <p className="small muted" style={{ marginTop: 6 }}>Share of {totalResp} recorded responsibilities</p>
+                <h2 className="h3">{tr('Mental load')}</h2>
+                <p className="small muted" style={{ marginTop: 6 }}>{tr('Share of {totalResp} recorded responsibilities', { totalResp })}</p>
               </div>
               {data.members.map((m) => (
                 <div key={m.id} className="bar-row">
-                  <span className="small semibold" style={{ whiteSpace: 'pre' }}>{`${firstName(m.name)}  ·  ${m.responsibilities} responsibilit${m.responsibilities === 1 ? 'y' : 'ies'}`}</span>
+                  <span className="small semibold" style={{ whiteSpace: 'pre' }}>{`${firstName(m.name)}  ·  ${tr('{n} responsibilities', { n: m.responsibilities })}`}</span>
                   <div className="stacked"><div style={{ width: `${totalResp ? (m.responsibilities / totalResp) * 100 : 0}%`, background: 'var(--lavender)' }} /></div>
                 </div>
               ))}
-              <p className="tiny muted">Mental load includes planning, remembering, organizing and coordinating.</p>
+              <p className="tiny muted">{tr('Mental load includes planning, remembering, organizing and coordinating.')}</p>
             </div>
           </section>
 
           <section className="card stack">
-            <h2 className="h3">Estimated effort, both kinds together</h2>
+            <h2 className="h3">{tr('Estimated effort, both kinds together')}</h2>
             <EffortBars members={data.members} />
           </section>
 
           {top && data.members.length > 1 && (
             <section className="card tone-sand stack" style={{ boxShadow: 'none' }}>
-              <h2 className="h3">Fair doesn’t have to mean equal.</h2>
+              <h2 className="h3">{tr('Fair doesn’t have to mean equal.')}</h2>
               <p style={{ lineHeight: 1.5 }}>
-                {firstName(top.name)} carries {top.share}% of estimated household effort and owns {top.responsibilities} of {totalResp} mental-load
-                responsibilities. If that matches everyone’s time and energy this week, great. If not, it’s worth a conversation.
-              </p>
+                {tr('{firstName} carries {share}% of estimated household effort and owns {responsibilities} of {totalResp} mental-load responsibilities. If that matches everyone’s time and energy this week, great. If not, it’s worth a conversation.', { firstName: firstName(top.name), share: top.share, responsibilities: top.responsibilities, totalResp })}</p>
               <button className="btn btn-white" style={{ alignSelf: 'flex-start' }} onClick={() => navigate('/app/ai/recommendations')}>
-                <Sparkles size={14} /> See suggestions
-              </button>
+                <Sparkles size={14} />{' '}{tr('See suggestions')}</button>
             </section>
           )}
 
           <div className="stack-sm">
-            <span className="small semibold">About these numbers</span>
+            <span className="small semibold">{tr('About these numbers')}</span>
             <MethodNote method={data.method} />
           </div>
         </div>
@@ -386,22 +381,21 @@ export function Recommendations() {
       crumb="AI recommendations"
       action={
         <button className="btn btn-dark" style={{ minWidth: 200 }} onClick={reload} disabled={loading}>
-          <RefreshCw size={15} /> New suggestions
-        </button>
+          <RefreshCw size={15} />{' '}{tr('New suggestions')}</button>
       }
     >
       <ErrorBox error={error} />
-      {loading && <Loader label="Thinking about your household…" />}
+      {loading && <Loader label={tr('Thinking about your household…')} />}
       {data && !loading && (
         <div className="stack-lg">
           <section className="card stack-sm" style={{ padding: 28 }}>
-            <h2 className="h2" style={{ fontSize: 26 }}>A lighter load starts with a conversation.</h2>
+            <h2 className="h2" style={{ fontSize: 26 }}>{tr('A lighter load starts with a conversation.')}</h2>
             <p className="muted" style={{ lineHeight: 1.5 }}>
               {data.context
-                ? `${firstName(data.context.name)} carries ${data.context.share}% of estimated effort. These suggestions focus on small changes your family can try together.`
-                : 'These suggestions focus on small changes your family can try together.'}
+                ? `${tr('{name} carries {share}% of estimated effort.', { name: firstName(data.context.name), share: data.context.share })} ${tr('These suggestions focus on small changes your family can try together.')}`
+                : tr('These suggestions focus on small changes your family can try together.')}
             </p>
-            <p className="eyebrow" style={{ marginTop: 6 }}>Based on your recorded chores and responsibilities</p>
+            <p className="eyebrow" style={{ marginTop: 6 }}>{tr('Based on your recorded chores and responsibilities')}</p>
           </section>
 
           {data.recommendations.map((r, i) => (
@@ -409,26 +403,26 @@ export function Recommendations() {
               <span className="num">{String(i + 1).padStart(2, '0')}</span>
               <div className="stack-sm">
                 <span className={`pill ${REC_TONE[r.type]}`} style={{ alignSelf: 'flex-start', fontSize: 10, fontWeight: 600, padding: '5px 10px' }}>
-                  {REC_LABEL[r.type].toUpperCase()}
+                  {tr(REC_LABEL[r.type]).toUpperCase()}
                 </span>
                 <h3 className="h3" style={{ fontSize: 19 }}>{r.title}</h3>
                 <p className="small" style={{ lineHeight: 1.5 }}>{r.body}</p>
-                <p className="tiny muted">Why: {r.why}</p>
+                <p className="tiny muted">{tr('Why: {why}', { why: r.why })}</p>
               </div>
               <div className="stack-sm" style={{ alignItems: 'flex-end' }}>
                 <Link to={actionHref(r.action)} className="btn btn-dark btn-sm">
-                  <Plus size={14} /> {r.action?.kind === 'invite' ? 'Invite member' : r.action?.kind === 'responsibility' ? 'Create responsibility' : 'Create task'}
+                  <Plus size={14} /> {r.action?.kind === 'invite' ? tr('Invite member') : r.action?.kind === 'responsibility' ? tr('Create responsibility') : tr('Create task')}
                 </Link>
-                <span className="tiny muted">Suggestion only</span>
+                <span className="tiny muted">{tr('Suggestion only')}</span>
               </div>
             </article>
           ))}
 
           <section className="card tone-mist stack-sm" style={{ boxShadow: 'none' }}>
-            <h2 className="h4">Your family stays in control.</h2>
-            <p className="small">Nothing is reassigned automatically. Agree on any change together, then update it in HomeSync.</p>
+            <h2 className="h4">{tr('Your family stays in control.')}</h2>
+            <p className="small">{tr('Nothing is reassigned automatically. Agree on any change together, then update it in HomeSync.')}</p>
             {data.source === 'rules' && (
-              <p className="tiny muted">Generated from your household data. Add an OpenAI API key on the server for AI-written suggestions.</p>
+              <p className="tiny muted">{tr('Generated from your household data. Add an OpenAI API key on the server for AI-written suggestions.')}</p>
             )}
           </section>
         </div>

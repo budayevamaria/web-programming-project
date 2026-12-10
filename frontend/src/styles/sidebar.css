@@ -1,0 +1,239 @@
+.dash-sidebar {
+  position: sticky;
+  top: 20px;
+  height: calc(100dvh - 40px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.dash-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  color: #262626;
+  font-size: 23px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dash-family {
+  background: #f5f5f5;
+  border-radius: 18px;
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #262626;
+}
+
+.dash-family {
+  transition: background-color 0.18s ease;
+}
+
+.dash-family:hover {
+  background: #ecece8;
+}
+
+.dash-family strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dash-family span {
+  font-size: 12px;
+  color: #777770;
+}
+
+.dash-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dash-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  min-height: 48px;
+  border-radius: 50px;
+  color: #262626;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.dash-nav-icon {
+  width: 22px;
+  font-size: 23px;
+  line-height: 1;
+  text-align: center;
+}
+
+.dash-nav-link:hover {
+  background: #f1f1ef;
+}
+
+.dash-nav-link.active {
+  background: #262626;
+  color: #ffffff;
+}
+
+@media (max-width: 850px) {
+  .dash-sidebar {
+    position: static;
+    height: auto;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .dash-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dash-nav-link {
+    padding: 10px 14px;
+  }
+}
+/* HomeSync additions: Premium note, signed-in person */
+
+.dash-sidebar {
+  gap: 28px;
+}
+
+.dash-nav-icon {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.dash-nav-tag {
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+.dash-side-note {
+  margin-top: auto;
+  background: #dfe1ed;
+  border-radius: 24px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #262626;
+  text-decoration: none;
+}
+
+.dash-side-note strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dash-side-note span {
+  font-size: 12px;
+  color: #62625c;
+}
+
+.dash-side-upgrade {
+  background: #c6d99b;
+}
+
+.dash-side-note .dash-side-button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px 14px;
+  border-radius: 50px;
+  background: #262626;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dash-side-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.dash-side-user-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-side-user-text strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-side-user-text span {
+  font-size: 11px;
+  color: #777770;
+}
+
+@media (max-width: 850px) {
+  .dash-side-note {
+    margin-top: 0;
+  }
+}
+
+/* HomeSync has more menu items than the original design: keep everything on one screen */
+
+.dash-sidebar {
+  gap: 20px;
+  padding: 24px 14px 18px;
+}
+
+.dash-menu {
+  gap: 2px;
+}
+
+.dash-nav-link {
+  min-height: 42px;
+  padding: 10px 16px;
+}
+
+.dash-side-note {
+  padding: 16px 14px;
+  gap: 6px;
+}
+
+.dash-side-note strong {
+  font-size: 14px;
+}
+
+@media (max-height: 820px) and (min-width: 851px) {
+  .dash-side-upgrade > span:not(.dash-side-button) {
+    display: none;
+  }
+}
+
+.dash-side-user-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #262626;
+  border-radius: 14px;
+}
+
+.dash-side-user-link:hover strong {
+  text-decoration: underline;
+}
