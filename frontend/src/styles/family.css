@@ -496,6 +496,78 @@
   font-weight: 600;
 }
 
+/* Renaming the family (admins) */
+
+.family-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.family-name-edit {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  border: 1px solid #dcdcd6;
+  border-radius: 50%;
+  color: #5f5f58;
+  cursor: pointer;
+}
+
+.family-name-edit:hover {
+  background: #ecece8;
+  color: #262626;
+}
+
+.family-name-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.family-name-form input {
+  flex: 1 1 280px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 16px;
+  background: #ffffff;
+  border: 1px solid #8c9e63;
+  border-radius: 14px;
+  outline: 2px solid #c6d99b;
+  outline-offset: 1px;
+  color: #262626;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.family-name-form .dash-button,
+.family-name-cancel {
+  min-height: 46px;
+  padding: 10px 22px;
+}
+
+.family-name-cancel {
+  background: transparent;
+  border: 1px solid #dcdcd6;
+  border-radius: 50px;
+  color: #262626;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.family-name-cancel:hover {
+  background: #ecece8;
+}
+
 .family-member-card .family-role-switch {
   align-self: center;
   padding: 4px 8px;

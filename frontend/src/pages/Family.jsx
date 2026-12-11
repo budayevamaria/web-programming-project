@@ -231,11 +231,34 @@ function MemberManager({ member, isOwner, onSave, onRemove, onClose }) {
 
 export default function Family() {
   const { user, refreshFamily, setMembership } = useAuth();
-  const { data, error, loading, reload } = useApi("/family");
+  const { data, error, loading, reload, setData } = useApi("/family");
   const [toast, showToast] = useToast();
   const family = data?.family;
   const isAdmin = user.familyRole === "admin";
   const [managing, setManaging] = useState(null);
+  // Renaming the family (admins only)
+  const [nameEdit, setNameEdit] = useState(null);
+  const [nameBusy, setNameBusy] = useState(false);
+  const [nameError, setNameError] = useState(null);
+
+  async function saveName(e) {
+    e.preventDefault();
+    const name = nameEdit.trim();
+    if (!name || name === family?.name) return;
+    setNameBusy(true);
+    setNameError(null);
+    try {
+      const { family: updated } = await patch("/family", { name });
+      // the answer is the updated family: show it here and in the sidebar at once
+      setData((d) => ({ ...d, family: updated }));
+      setMembership({ family: updated });
+      setNameEdit(null);
+      showToast(t("Family name saved"));
+    } catch (err) {
+      setNameError(err);
+    }
+    setNameBusy(false);
+  }
 
   useEffect(() => {
     if (data) refreshFamily();
@@ -279,7 +302,33 @@ export default function Family() {
 
       <div className="family-toolbar">
         <div className="family-title">
-          <h1>{family?.name || t("Family")}</h1>
+          {nameEdit === null ? (
+            <div className="family-name-row">
+              <h1>{family?.name || t("Family")}</h1>
+              {isAdmin && family && (
+                <button type="button" className="family-name-edit" title={t("Rename the family")} aria-label={t("Rename the family")}
+                  onClick={() => { setNameEdit(family.name); setNameError(null); }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          ) : (
+            <form className="family-name-form" onSubmit={saveName}>
+              <label htmlFor="family-name" className="hs-visually-hidden">{t("Family name")}</label>
+              {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+              <input id="family-name" autoFocus autoComplete="off" maxLength={80} value={nameEdit}
+                onChange={(e) => setNameEdit(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Escape") setNameEdit(null); }} />
+              <button type="button" className="family-name-cancel" disabled={nameBusy} onClick={() => setNameEdit(null)}>{t("Cancel")}</button>
+              <button type="submit" className="dash-button" disabled={nameBusy || !nameEdit.trim() || nameEdit.trim() === family?.name}>
+                {nameBusy ? t("Saving…") : t("Save")}
+              </button>
+            </form>
+          )}
+          {nameError && <ErrorBox error={nameError} />}
           {family && (
             <p>
               {t("Invitation code")} <span className="family-code">{family.inviteCode}</span>
