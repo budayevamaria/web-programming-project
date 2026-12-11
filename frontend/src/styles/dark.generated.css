@@ -1669,6 +1669,29 @@ html[data-theme='dark'] .family-title p {
 html[data-theme='dark'] .family-title .family-code {
     color: #dddddd
 }
+html[data-theme='dark'] .family-name-edit {
+    background: transparent;
+    border: 1px solid #505044;
+    color: #b8b8b2
+}
+html[data-theme='dark'] .family-name-edit:hover {
+    background: #34342f;
+    color: #dddddd
+}
+html[data-theme='dark'] .family-name-form input {
+    background: #1d1d1d;
+    border: 1px solid #8c9e63;
+    outline: 2px solid #7e9b3b;
+    color: #dddddd
+}
+html[data-theme='dark'] .family-name-cancel {
+    background: transparent;
+    border: 1px solid #505044;
+    color: #dddddd
+}
+html[data-theme='dark'] .family-name-cancel:hover {
+    background: #34342f
+}
 html[data-theme='dark'] .family-member-card .family-role-switch {
     background: transparent;
     color: #a6a6a0

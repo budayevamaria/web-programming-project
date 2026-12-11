@@ -310,3 +310,16 @@ html[data-theme='dark'] :is(.family-code-change, .family-code-random, .family-co
 html[data-theme='dark'] :is(.family-code-change, .family-code-random, .family-code-cancel):hover {
   background: #2b2b2b;
 }
+
+/* Renaming the family */
+html[data-theme='dark'] :is(.family-name-edit, .family-name-cancel) {
+  border-color: #444444;
+  color: #e6e6e6;
+}
+html[data-theme='dark'] :is(.family-name-edit, .family-name-cancel):hover {
+  background: #2b2b2b;
+}
+html[data-theme='dark'] .family-name-form input {
+  background: #1e1e1e;
+  color: #f0f0f0;
+}
