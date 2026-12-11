@@ -40,4 +40,16 @@ export default {
   'The budget cannot be negative': 'Бюджет не может быть отрицательным',
   'That budget is too big': 'Слишком большой бюджет',
   'Family not found': 'Семья не найдена',
+  // invitation code (admins)
+  'Change code': 'Изменить код',
+  'New invitation code': 'Новый пригласительный код',
+  '4–20 Latin letters and digits. The old code and link will stop working, so share the new one.': '4–20 латинских букв и цифр. Старый код и ссылка перестанут работать, поэтому поделитесь новым.',
+  'Invite someone to join {family}.': 'Пригласите кого-нибудь в {family}.',
+  'Make a random code': 'Случайный код',
+  'New code saved. The old code and link no longer work.': 'Новый код сохранён. Старый код и ссылка больше не работают.',
+  'The code needs at least 4 characters': 'В коде должно быть не меньше 4 символов',
+  'The code can have at most 20 characters': 'В коде может быть не больше 20 символов',
+  'Use only Latin letters and digits in the code': 'Используйте в коде только латинские буквы и цифры',
+  'That is already your code': 'Это и есть ваш текущий код',
+  'Another family already uses this code': 'Этот код уже занят другой семьёй',
 };

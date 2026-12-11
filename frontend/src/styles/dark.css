@@ -301,3 +301,12 @@ html[data-theme='dark'] :is(.dash-button, .auth-button, .hs-button, .btn)[aria-d
   background: #2a2a2a !important;
   color: #737373 !important;
 }
+
+/* Invitation code editing */
+html[data-theme='dark'] :is(.family-code-change, .family-code-random, .family-code-cancel) {
+  border-color: #444444;
+  color: #e6e6e6;
+}
+html[data-theme='dark'] :is(.family-code-change, .family-code-random, .family-code-cancel):hover {
+  background: #2b2b2b;
+}

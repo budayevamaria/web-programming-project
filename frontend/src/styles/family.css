@@ -319,6 +319,67 @@
   font-weight: 500;
 }
 
+/* Changing the invitation code (admins) */
+
+.family-code-change {
+  align-self: flex-start;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #c9cbd9;
+  border-radius: 50px;
+  color: #262626;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.family-code-change:hover {
+  background: #e8e9f2;
+}
+
+.family-code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.family-code-input {
+  text-transform: uppercase;
+}
+
+.family-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.family-code-actions .dash-button {
+  min-height: 42px;
+  padding: 10px 22px;
+  margin-left: auto;
+}
+
+.family-code-random,
+.family-code-cancel {
+  min-height: 42px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid #c9cbd9;
+  border-radius: 50px;
+  color: #262626;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.family-code-random:hover,
+.family-code-cancel:hover {
+  background: #e8e9f2;
+}
+
 /* LOCAL DEVELOPMENT FORM */
 
 .family-local-form {
