@@ -12,10 +12,12 @@ const same = (a, b) => String(a ?? '') === String(b ?? '');
  *
  * variant: 'field' (looks like the form inputs), 'pill' (small, in table rows), 'round' (white pill)
  * icon: shown in the field when the chosen option has no icon of its own (e.g. a clock)
+ * insidePopup: the select sits in another pop-up (e.g. the date picker) that closes on outside
+ *   clicks; a click in this menu then doesn't count as outside it
  */
 export default function Select({
   id, value, onChange, options, label, placeholder = 'Choose…', disabled = false,
-  variant = 'field', size, className = '', renderValue, icon, menuClassName = '',
+  variant = 'field', size, className = '', renderValue, icon, menuClassName = '', insidePopup = false,
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -150,6 +152,8 @@ export default function Select({
         <ul
           ref={listRef} id={listId} className={`hs-select-menu ${menuClassName}`} role="listbox" tabIndex={-1} style={pos}
           aria-label={label} aria-activedescendant={`${listId}-${active}`} onKeyDown={onListKey}
+          // the menu is portalled to <body>: keep the pop-up around the select open
+          onMouseDown={insidePopup ? (e) => e.nativeEvent.stopPropagation() : undefined}
         >
           {options.map((o, i) => {
             const isSelected = i === selectedIndex;
