@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Topbar } from '../components/Layout';
-import { useToast } from '../components/ui';
+import { ErrorBox, useToast } from '../components/ui';
 import Select from '../components/Select';
 import { useAuth } from '../lib/auth';
-import { post } from '../lib/api';
+import { patch, post } from '../lib/api';
 import { firstName, longDate } from '../lib/format';
 import { t } from '../lib/i18n';
 import '../styles/family.css';
@@ -19,7 +19,7 @@ function CopyIcon() {
 }
 
 export function InviteMember() {
-  const { user, family, refreshFamily } = useAuth();
+  const { user, family, refreshFamily, setMembership } = useAuth();
   const navigate = useNavigate();
   const [toast, showToast] = useToast();
   const [form, setForm] = useState({
@@ -31,6 +31,10 @@ export function InviteMember() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const link = `${window.location.origin}/join/${family?.inviteCode}`;
+  // Changing the family code (admins only): the old code and link stop working
+  const [codeEdit, setCodeEdit] = useState(null);
+  const [codeError, setCodeError] = useState(null);
+  const [codeBusy, setCodeBusy] = useState(false);
 
   if (user.familyRole !== 'admin') return <Navigate to="/app/family" replace />;
 
@@ -42,6 +46,26 @@ export function InviteMember() {
       showToast(t('Copy didn’t work — select and copy it manually'));
     }
   };
+
+  async function saveCode(body) {
+    setCodeBusy(true);
+    setCodeError(null);
+    try {
+      // the answer already holds the updated family: no second request
+      const r = await patch('/family/invite-code', body);
+      setMembership({ family: r.family });
+      setCodeEdit(null);
+      showToast(t('New code saved. The old code and link no longer work.'));
+    } catch (err) {
+      setCodeError(err);
+    }
+    setCodeBusy(false);
+  }
+
+  function submitCode(e) {
+    e.preventDefault();
+    saveCode({ code: codeEdit });
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -120,17 +144,42 @@ export function InviteMember() {
           </div>
           <p className="family-muted family-small-text">{t('Share this link privately with your family.')}</p>
 
-          <div className="family-field">
-            <label htmlFor="family-code">{t('Family invitation code')}</label>
-            <div className="family-copy-field">
-              <input id="family-code" className="family-code" value={family?.inviteCode || ''} readOnly />
-              <button type="button" className="family-copy-button" title={t('Copy invitation code')} aria-label={t('Copy invitation code')}
-                onClick={() => copy(family?.inviteCode, 'Code')}>
-                <CopyIcon />
+          {codeEdit === null ? (
+            <>
+              <div className="family-field">
+                <label htmlFor="family-code">{t('Family invitation code')}</label>
+                <div className="family-copy-field">
+                  <input id="family-code" className="family-code" value={family?.inviteCode || ''} readOnly />
+                  <button type="button" className="family-copy-button" title={t('Copy invitation code')} aria-label={t('Copy invitation code')}
+                    onClick={() => copy(family?.inviteCode, 'Code')}>
+                    <CopyIcon />
+                  </button>
+                </div>
+              </div>
+              <p className="family-muted family-small-text">{t('They can choose “I have an invitation code” and enter it.')}</p>
+              <button type="button" className="family-code-change" onClick={() => { setCodeEdit(family?.inviteCode || ''); setCodeError(null); }}>
+                {t('Change code')}
               </button>
-            </div>
-          </div>
-          <p className="family-muted family-small-text">{t('They can choose “I have an invitation code” and enter it.')}</p>
+            </>
+          ) : (
+            <form className="family-code-form" onSubmit={submitCode}>
+              <div className="family-field">
+                <label htmlFor="family-code-new">{t('New invitation code')}</label>
+                {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+                <input id="family-code-new" className="family-code family-code-input" autoFocus autoComplete="off" spellCheck={false} maxLength={20}
+                  value={codeEdit} onChange={(e) => setCodeEdit(e.target.value.toUpperCase().replace(/[^A-Za-z0-9]/g, ''))} />
+              </div>
+              <p className="family-muted family-small-text">{t('4–20 Latin letters and digits. The old code and link will stop working, so share the new one.')}</p>
+              <ErrorBox error={codeError} />
+              <div className="family-code-actions">
+                <button type="button" className="family-code-random" disabled={codeBusy} onClick={() => saveCode({})}>{t('Make a random code')}</button>
+                <button type="button" className="family-code-cancel" disabled={codeBusy} onClick={() => { setCodeEdit(null); setCodeError(null); }}>{t('Cancel')}</button>
+                <button type="submit" className="dash-button" disabled={codeBusy || codeEdit.length < 4 || codeEdit === family?.inviteCode}>
+                  {codeBusy ? t('Saving…') : t('Save')}
+                </button>
+              </div>
+            </form>
+          )}
 
           <span className="family-small-label">{t('PRIVATE BY DESIGN')}</span>
           <p>{t('Only invited people can access your family’s chores, calendar and responsibilities.')}</p>

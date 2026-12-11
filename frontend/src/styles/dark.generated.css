@@ -1632,6 +1632,22 @@ html[data-theme='dark'] .family-copy-button {
 html[data-theme='dark'] .family-copy-button:hover {
     background: #2e303d
 }
+html[data-theme='dark'] .family-code-change {
+    background: transparent;
+    border: 1px solid #42465e;
+    color: #dddddd
+}
+html[data-theme='dark'] .family-code-change:hover {
+    background: #282935
+}
+html[data-theme='dark'] .family-code-random, html[data-theme='dark'] .family-code-cancel {
+    background: transparent;
+    border: 1px solid #42465e;
+    color: #dddddd
+}
+html[data-theme='dark'] .family-code-random:hover, html[data-theme='dark'] .family-code-cancel:hover {
+    background: #282935
+}
 html[data-theme='dark'] .family-invitation-row {
     background: #272727
 }

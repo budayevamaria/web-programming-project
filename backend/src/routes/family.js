@@ -161,6 +161,55 @@ router.patch(
   })
 );
 
+// ---- Invitation code: only an admin changes it ---------------------------------------
+// With `code`: that code (4–20 letters A–Z and digits). Without: a new random one.
+// The old code and link stop working at once.
+const inviteCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .transform((s) => s.toUpperCase().replace(/\s/g, ''))
+    .pipe(
+      z
+        .string()
+        .min(4, 'The code needs at least 4 characters')
+        .max(20, 'The code can have at most 20 characters')
+        .regex(/^[A-Z0-9]+$/, 'Use only Latin letters and digits in the code')
+    )
+    .optional(),
+});
+
+router.patch(
+  '/invite-code',
+  requireFamily,
+  requireAdmin,
+  validate(inviteCodeSchema),
+  ah(async (req, res) => {
+    const family = await Family.findById(req.familyId);
+    if (!family) throw new HttpError(404, 'Family not found');
+    let code = req.body.code;
+    if (code) {
+      if (code === family.inviteCode) throw new HttpError(400, 'That is already your code');
+      if (await Family.exists({ inviteCode: code, _id: { $ne: family._id } })) {
+        throw new HttpError(409, 'Another family already uses this code');
+      }
+    } else {
+      do {
+        // eslint-disable-next-line no-await-in-loop
+        code = await Family.uniqueInviteCode(family.name);
+      } while (code === family.inviteCode);
+    }
+    family.inviteCode = code;
+    try {
+      await family.save();
+    } catch (err) {
+      if (err.code === 11000) throw new HttpError(409, 'Another family already uses this code');
+      throw err;
+    }
+    res.json({ family: await familyPayload(family, req.user._id) });
+  })
+);
+
 // ---- Invitations -------------------------------------------------------------------
 
 const inviteSchema = z.object({
