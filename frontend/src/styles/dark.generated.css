@@ -1943,6 +1943,21 @@ html[data-theme='dark'] .hs-datepicker input:focus {
     border-color: #8c9e63;
     background-color: #1d1d1d
 }
+html[data-theme='dark'] .hs-dp-nav {
+    background: #272727;
+    border: 0;
+    color: #dddddd
+}
+html[data-theme='dark'] .hs-dp-nav:hover:not(:disabled) {
+    background: #3b3e2f
+}
+html[data-theme='dark'] .hs-dp-header .hs-select-trigger {
+    background: #272727;
+    border: 1px solid transparent
+}
+html[data-theme='dark'] .hs-dp-header .hs-select-trigger:hover {
+    background: #34362a
+}
 /*  styles/profile.css  */
 html[data-theme='dark'] .profile-hero {
     background: #2e303d
