@@ -576,10 +576,32 @@ a.dash-task-dark {
   position: relative;
 }
 
+.notif-wrap {
+  position: relative;
+}
+
 .notif-popover {
   width: 340px;
   max-height: 460px;
   overflow-y: auto;
+}
+
+/* On a phone the panel spans the top bar: hung from the bell it would run off the left edge */
+@media (max-width: 550px) {
+  .dash-top-actions {
+    position: relative;
+  }
+
+  .notif-wrap {
+    position: static;
+  }
+
+  .notif-popover {
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    width: auto;
+  }
 }
 
 .notif-header {

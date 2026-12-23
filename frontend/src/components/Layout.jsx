@@ -225,7 +225,7 @@ function Notifications() {
 
   const count = unread.length;
   return (
-    <div style={{ position: 'relative' }} ref={ref}>
+    <div className="notif-wrap" ref={ref}>
       <button type="button" className="dash-icon-button notif-button" onClick={() => setOpen((o) => !o)}
         aria-label={count ? t('Notifications, {n} unread', { n: count }) : t('Notifications')} aria-expanded={open}>
         <Bell size={23} strokeWidth={1.7} />
